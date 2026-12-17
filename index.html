@@ -449,6 +449,19 @@ const FORMS=[['Inicio','F-GABS-101','Lista de verificación para el acta de inic
  ['Novedades','F-GABS-105','Solicitud de novedad contractual','w'],['Novedades','F-GABS-107','Acta de adición','w'],['Cierre','F-GABS-113','Acta de balance financiero','w'],['Cierre','F-GABS-114','Acta de liquidación','w'],['Cierre','F-GABS-119','Paz y salvo y acta de entrega','w']];
 let fstage='Todos',STAGES=['Todos','Inicio','Ejecución','Pagos','Novedades','Cierre'],CARGADO=false;
 const CORTO={'PAA y Banco de proyectos':'PAA','Estudios previos':'Estudios previos','Listas de chequeo':'Listas de chequeo','Actos de seleccion':'Selección','Minutas':'Minutas','Ejecucion supervision y liquidacion':'Ejecución y liquidación'};
+/* ---- Conexión: Apps Script (google.script.run) o GitHub Pages + Worker de Cloudflare ---- */
+const LEX_API='';   // dirección del Worker de Cloudflare, p. ej. https://lex-gabs.tucuenta.workers.dev
+if(!(typeof google!=='undefined'&&google.script&&google.script.run)){
+ function R(){}
+ R.prototype.withSuccessHandler=function(f){this.s=f;return this};
+ R.prototype.withFailureHandler=function(f){this.f=f;return this};
+ R.prototype.catalogo=function(){fetch('conocimiento_lex.json').then(r=>r.json()).then(k=>this.s&&this.s(k.catalogo||{})).catch(e=>this.f&&this.f(e))};
+ const llama=(ruta,arg,yo)=>fetch(LEX_API.replace(/\/$/,'')+'/'+ruta,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(arg)})
+  .then(r=>r.json()).then(x=>yo.s&&yo.s(x)).catch(e=>yo.f&&yo.f(e));
+ R.prototype.preguntarLex=function(q){llama('preguntar',q,this)};
+ R.prototype.asesorarContratacion=function(d){llama('asesorar',d,this)};
+ window.google={script:{get run(){return new R()}},lexWeb:true};
+}
 function cargarCatalogo(){if(CARGADO||!(typeof google!=='undefined'&&google.script&&google.script.run))return;CARGADO=true;
  $('#flist').innerHTML='<p style="text-align:center;color:#5B6675">Cargando el listado maestro publicado… 🦉</p>';
  google.script.run.withSuccessHandler(c=>{
@@ -498,7 +511,7 @@ const SUG=['¿Cuánto puedo adicionar?','¿Plazo para radicar la cuenta?','¿Un 
 function sugs(){$('#sug').innerHTML=SUG.map(s=>`<button class="chip y" onclick="ask('${s}')">${s}</button>`).join('')}
 function clearChat(){$('#chat').innerHTML='';sugs()}
 function askFrom(i){const v=i.value;i.value='';show('ask');setTimeout(()=>ask(v),350)}
-const ONLINE=typeof google!=='undefined'&&google.script&&google.script.run;
+const ONLINE=!!(typeof google!=='undefined'&&google.script&&google.script.run)&&(!google.lexWeb||!!LEX_API);
 const ERR={limite:'Hoy ya respondí muchas preguntas 😴. Vuelve mañana o escríbele a la Oficina Jurídica.',ocupado:'Estoy un poco ocupado 🦉💨. Intenta de nuevo en un minuto.',red:'No pude conectarme. Revisa tu internet.',config:'Todavía no me han configurado la llave de IA.',rechazo:'Esa pregunta no la puedo responder. Prueba con otra sobre los manuales.',api:'Algo falló al pensar 🤔. Intenta de nuevo.'};
 let ocupado=false;
 function ask(q){if(!q.trim()||ocupado)return;if(ONLINE&&RX_CONTRATAR.test(q)){show('asesor');$('#aQue').value=q;const m=q.match(/\$?\s?([\d.]{6,})/);if(m)fmtValor(Object.assign($('#aValor'),{value:m[1]}));setTimeout(asesorar,400);return}$('#sug').innerHTML='';const chat=$('#chat');chat.insertAdjacentHTML('beforeend',`<div class="msg me">${q.replace(/</g,'&lt;')}</div>`);

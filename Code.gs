@@ -42,7 +42,7 @@ var STOP = ('a al ante bajo con contra de del desde el en entre era es esa ese e
 
 /* ---------- página ---------- */
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  return HtmlService.createHtmlOutputFromFile('index')
     .setTitle('Lex · Manuales GABS Inírida')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
