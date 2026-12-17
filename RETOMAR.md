@@ -44,7 +44,12 @@
 2. **Probar el asesor** con una consulta real desde el celular.
 3. **Tope de gasto** en platform.claude.com › Settings › Limits.
 4. **Tutorial SISPSEC (cargue de CPS):** se esperan los pantallazos, en el orden en que los ve el usuario. Lleva pasos con círculos o flechas sobre la pantalla y la explicación de Lex.
-5. **"¿Dónde va mi cuenta?" (por cédula):**
+5. **"¿Dónde va mi cuenta?" — HECHO (17/12/2026).** Consulta solo con la cédula (decisión del usuario).
+   - Puente Apps Script "Lex · Puente cuentas", scriptId `10-zbzgJENlraBDsx4lIL4imprpEDpak-tJoq5-3cFBanRURtGq8tu62D`. Código en `puente/`. Se actualiza con clasp, con el permiso del usuario en cada sesión.
+   - El Worker tiene `PUENTE_URL` (/exec de la implementación "Puente cuentas v1") y el secreto `PUENTE_TOKEN`, igual a la propiedad TOKEN del puente.
+   - Muestra el estado, la línea de tiempo y el motivo de la devolución. Nunca el valor, el objeto ni el nombre. Tiene límite de intentos.
+   - Pendiente: que Contabilidad y Tesorería registren sus pasos en EVENTOS. Hoy solo hay 1 cuenta (CU-2026-0001).
+   Diseño original:
    - Sale del radicado de una hoja de SISPSEC. Confirmar cuál: ¿"SISPSEC - Registro OJC (comunicaciones y cuentas)"?
    - Línea de tiempo de hitos: radicada, OJC, Financiera, Despacho, Tesorería, pago. Fecha estimada según el Anexo 2 del PR-GABS-05. Motivo si fue devuelta.
    - Ley 1581: cédula + un segundo dato (número de contrato o código al correo). No mostrar el valor.
