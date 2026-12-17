@@ -8,7 +8,8 @@
  *   TOKEN  (obligatoria)  la misma clave que se pone en el Worker como PUENTE_TOKEN
  */
 var BASE_ID = '11lVhzUMbbjvkw6rPqDFY53mY0i64V9FLzwhQ6CbG2uQ';      // SISPSEC - Base de contratos
-var CPS_ID = '1Va0F54wwVjKa6T3WIXHczghOs4348R0IH5YOL3263kI';       // SISPSEC Integral - CONTRATOS CPS (EXPEDIENTES e HISTORIAL)
+var CPS_IDS = ['1JGcXQhOI3ZRU3q9slDET6170iQ2_nStDs_KN_L9zJXM',      // SISPSEC Integral - CONTRATOS CPS 2027 (desde el 1/1/2027)
+               '1Va0F54wwVjKa6T3WIXHczghOs4348R0IH5YOL3263kI'];     // SISPSEC Integral - CONTRATOS CPS 2026
 var REGISTRO_ID = '1XO2WI2xhaGIcAUJNTHF5P1wmRjEyl-A_xQV0LQIa4D8';  // SISPSEC - Registro OJC (comunicaciones y cuentas)
 var MAX_POR_CEDULA_HORA = 10;
 var MAX_POR_MINUTO = 60;
@@ -128,7 +129,11 @@ var EVENTOS_CPS = {
 };
 
 function consultarContratos_(cedula) {
-  var libro = SpreadsheetApp.openById(CPS_ID);
+  var todos = [];
+  CPS_IDS.forEach(function (id) { try { todos = todos.concat(contratosDeLibro_(SpreadsheetApp.openById(id), cedula)); } catch (e) { console.log('Libro ' + id + ': ' + e.message); } });
+  return todos.sort(function (a, b) { return String(b.ep).localeCompare(String(a.ep)); });
+}
+function contratosDeLibro_(libro, cedula) {
   var exps = filas_(libro.getSheetByName('EXPEDIENTES')).filter(function (e) { return soloDoc_(e.CEDULA) === cedula; });
   if (!exps.length) return [];
   var porEp = {}; exps.forEach(function (e) { porEp[e.EP] = []; });
@@ -156,6 +161,7 @@ function calcularPasos_(hist) {
     }
     if (k === 'OK') { est[4] = { n: 4, t: 'No presenta observaciones', estado: 'hecho', fecha: f }; maxN = Math.max(maxN, 4); return; }
     if (devuelto && k <= 2 && maxN >= 4) k = 5;          // volvió a cargar o radicar después de la devolución
+    if (devuelto && k >= 5 && est[4].estado === 'devuelto') est[4].estado = 'hecho_dev';
     if (k <= maxN && est[k].estado === 'hecho' && k !== 5) { est[k].fecha = f; return; }
     est[k].estado = 'hecho'; est[k].fecha = f; maxN = Math.max(maxN, k);
   });

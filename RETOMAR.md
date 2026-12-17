@@ -60,7 +60,10 @@
    ASIGNADO (3), DEVUELTO o SIN_OBSERVACIONES (4), REINGRESO (5), CORRECCIONES_ACEPTADAS (6), MINUTA (7),
    ENVIADO_FIRMA (8), FIRMADO_DESPACHO (9), PASAR_A_FIRMAR (10), ENVIADO_RP (11), RETORNO_PRESUPUESTO (12),
    AFILIACION_ARL (13), LISTO_ACTA_INICIO (14). SISPSEC hoy solo registra 1, 2, 3, 4 (devuelto) y 7.
-   Pendiente: que SISPSEC registre los demás (preguntar antes de tocar SISPSEC).
+   HECHO (17/12/2026): SISPSEC (despliegue @49) tiene en la pantalla del abogado la tarjeta «Seguimiento del contrato»
+   con un botón por paso (función scpMarcarPaso, permiso cps:abogado|cps:ventanilla); REINGRESO se registra solo al
+   reenviar tras una devolución. Libro nuevo «SISPSEC Integral – CONTRATOS CPS 2027» (1JGcXQhOI3ZRU3q9slDET6170iQ2_nStDs_KN_L9zJXM):
+   SISPSEC lo usa desde el 1/1/2027 (SCP_LIBROS en SCP_Documentos); el de 2026 queda como archivo. El puente (@4) lee los dos.
 6. **Módulo del ordenador del gasto** (solo el Alcalde y el usuario):
    - números grandes con semáforo: cuentas por firmar, atrasadas y al día, y procesos que vencen;
    - el avance de los procesos de selección según su cronograma. Definir si el cronograma está en Google Calendar, en la hoja de SISPSEC o en el pliego;
