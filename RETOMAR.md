@@ -54,6 +54,13 @@
    - Línea de tiempo de hitos: radicada, OJC, Financiera, Despacho, Tesorería, pago. Fecha estimada según el Anexo 2 del PR-GABS-05. Motivo si fue devuelta.
    - Ley 1581: cédula + un segundo dato (número de contrato o código al correo). No mostrar el valor.
    - **No pasa por la IA.**
+5b. **Cambiado a "¿Dónde va mi contrato?" (CPS) — HECHO (17/12/2026).** El puente (versión @3) lee
+   EXPEDIENTES e HISTORIAL de "SISPSEC Integral – CONTRATOS CPS" por CEDULA y arma 14 pasos.
+   Códigos de EVENTO que encienden cada paso (en HISTORIAL): CARGA/APERTURA (1), ENVIO/RECIBIDO_FISICO/RADICADO (2),
+   ASIGNADO (3), DEVUELTO o SIN_OBSERVACIONES (4), REINGRESO (5), CORRECCIONES_ACEPTADAS (6), MINUTA (7),
+   ENVIADO_FIRMA (8), FIRMADO_DESPACHO (9), PASAR_A_FIRMAR (10), ENVIADO_RP (11), RETORNO_PRESUPUESTO (12),
+   AFILIACION_ARL (13), LISTO_ACTA_INICIO (14). SISPSEC hoy solo registra 1, 2, 3, 4 (devuelto) y 7.
+   Pendiente: que SISPSEC registre los demás (preguntar antes de tocar SISPSEC).
 6. **Módulo del ordenador del gasto** (solo el Alcalde y el usuario):
    - números grandes con semáforo: cuentas por firmar, atrasadas y al día, y procesos que vencen;
    - el avance de los procesos de selección según su cronograma. Definir si el cronograma está en Google Calendar, en la hoja de SISPSEC o en el pliego;
