@@ -10,6 +10,8 @@
  *   ESFUERZO, ESFUERZO_ASESOR (opcional)  low | medium | high
  *   MENOR_CUANTIA, CUANTIA_ACTO (asesor)  valor de la menor cuantía y acto que la fija
  *   LIMITE_DIA         (opcional)  máximo de consultas al día. Necesita un KV enlazado como LEX_KV. Por defecto 300
+ *   PUENTE_URL         ("¿Dónde va mi cuenta?")  dirección /exec del puente de Apps Script (puente/Puente.gs)
+ *   PUENTE_TOKEN       (secreto)  la misma clave TOKEN del puente
  */
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const KB_POR_DEFECTO = 'https://fapeva17-cyber.github.io/lex-manuales-gabs/conocimiento_lex.json';
@@ -282,6 +284,24 @@ function pesos_(n) {
 }
 
 
+/* ---------- "¿Dónde va mi cuenta?": no pasa por la IA ---------- */
+const INTENTOS = new Map();
+async function consultarCuenta(datos, env, req) {
+  if (!env.PUENTE_URL || !env.PUENTE_TOKEN) return { ok: false, error: 'config' };
+  const cedula = String((datos && datos.cedula) || '').replace(/\D/g, '');
+  if (cedula.length < 5 || cedula.length > 12) return { ok: false, error: 'cedula' };
+  const ip = req.headers.get('CF-Connecting-IP') || 'x', ahora = Date.now();
+  const lista = (INTENTOS.get(ip) || []).filter(t => ahora - t < 600e3);
+  if (lista.length >= 15) return { ok: false, error: 'limite' };
+  lista.push(ahora); INTENTOS.set(ip, lista);
+  if (INTENTOS.size > 5000) INTENTOS.clear();
+  try {
+    const u = env.PUENTE_URL + '?cedula=' + encodeURIComponent(cedula) + '&token=' + encodeURIComponent(env.PUENTE_TOKEN);
+    const r = await fetch(u, { redirect: 'follow' });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'red' }; }
+}
+
 export default {
   async fetch(req, env) {
     const origen = req.headers.get('Origin') || '';
@@ -295,6 +315,7 @@ export default {
     if (!permitido) return json({ ok: false, error: 'origen' }, 403);
     let datos;
     try { datos = JSON.parse((await req.text()).slice(0, 5000)); } catch (e) { return json({ ok: false, error: 'vacia' }, 400); }
+    if (ruta === '/cuenta') return json(await consultarCuenta(datos, env, req));
     try {
       const kb = await cargarConocimiento_(env);
       if (ruta === '/preguntar') return json(await preguntarLex(datos, env, kb));
