@@ -1,3 +1,6 @@
 *.pyc
 __pycache__/
 .env
+
+# Videos (se guardan en Drive, no en el repo)
+*.mp4
