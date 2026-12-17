@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prototipo – App Manuales GABS (Inírida)</title>
+<title>Lex · Manuales GABS Inírida</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Consulta el Manual de Contratación, el Manual de Supervisión, los procedimientos y los formatos de la Alcaldía de Inírida con Lex, el búho asistente.">
+<meta name="theme-color" content="#0F4761"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lex GABS">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--navy:#0F4761;--teal:#139A8E;--green:#2BB673;--yel:#F7B733;--ink:#1B2430;--mut:#5B6675}
@@ -200,6 +205,11 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 .res .q{background:#FFF4E0;border:2px dashed #F39C3D;border-radius:16px;padding:10px 12px;margin-top:10px;font-size:14px}
 .res .src{font-size:12px;color:#5B6675;margin-top:10px;line-height:1.4}
 .fi.p{background:linear-gradient(135deg,#C2410C,#E8692B)}
+#hoja{position:fixed;inset:0;background:rgba(15,40,60,.45);display:none;align-items:flex-end;justify-content:center;z-index:99}#hoja.on{display:flex}
+#hoja .hj{background:#fff;width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:20px 20px 28px;position:relative;animation:sube .25s ease}
+#hoja h3{margin:0 0 8px;color:#0F4761}#hoja p{margin:8px 0;line-height:1.45}#hoja .hx{position:absolute;right:14px;top:12px;border:0;background:#EEF3F7;border-radius:50%;width:34px;height:34px;font-size:16px}
+#hoja .hb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#hoja .hb>*{border:0;border-radius:14px;padding:12px 16px;font:700 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}#hoja .hp{background:#0F4761;color:#fff}#hoja .hw{background:#25D366;color:#fff}#hoja .hc{background:#EEF3F7;color:#0F4761}@keyframes sube{from{transform:translateY(40px);opacity:0}}
+@media print{.tab,.nav,#hoja,.bar .pill{display:none!important}}
 </style></head><body>
 
 <div class="side">
@@ -228,22 +238,22 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 
  <!-- INICIO -->
  <section class="view on" id="v-home">
-  <div class="bar"><b>Alcaldía de Inírida · GABS</b><button class="pill" onclick="toast('Aquí se cambia el tamaño de la letra')">A+ A−</button></div>
+  <div class="bar"><b>Alcaldía de Inírida · GABS</b><span style="display:flex;gap:6px"><button class="pill" onclick="letra()" title="Tamaño de la letra">A+</button><button class="pill" id="bInst" onclick="instalar()" title="Instalar la app">📲 Instalar</button><button class="pill" onclick="compartir()" title="Compartir la app">🔗</button></span></div>
   <div class="hero"><svg class="owl" id="owlHome" width="122" height="140" viewBox="0 0 200 232" onclick="poke(this)"><use href="#owlArt"/></svg>
    <div class="bubble" id="bHome"></div></div>
   <form class="search" onsubmit="event.preventDefault();askFrom(this.q)"><span>🔎</span><input name="q" placeholder="Pregúntale al búho…"><button class="rb">➤</button></form>
   <div class="cards">
    <button class="card c1" style="animation-delay:.05s" onclick="show('asesor')"><span class="ic">🛒</span><b>Quiero contratar algo</b></button>
-   <button class="card c2" style="animation-delay:.1s" onclick="toast('Abre la ruta: Soy supervisor')"><span class="ic">🧑‍💼</span><b>Soy supervisor</b></button>
+   <button class="card c2" style="animation-delay:.1s" onclick="preguntaRapida('Soy supervisor de un contrato. ¿Cuáles son mis funciones y qué debo hacer desde el inicio hasta la liquidación?')"><span class="ic">🧑‍💼</span><b>Soy supervisor</b></button>
    <button class="card c3" style="animation-delay:.15s" onclick="show('step')"><span class="ic">💵</span><b>Aprobar un pago</b></button>
-   <button class="card c4" style="animation-delay:.2s" onclick="toast('Abre la ruta: Cambiar el contrato')"><span class="ic">✏️</span><b>Cambiar el contrato</b></button>
-   <button class="card c6" style="animation-delay:.25s" onclick="toast('Abre la ruta: No está cumpliendo')"><span class="ic">⚠️</span><b>No está cumpliendo</b></button>
-   <button class="card c5" style="animation-delay:.3s" onclick="toast('Abre la ruta: El contrato terminó')"><span class="ic">🏁</span><b>El contrato terminó</b></button>
+   <button class="card c4" style="animation-delay:.2s" onclick="preguntaRapida('Necesito modificar un contrato (adición, prórroga o suspensión). ¿Qué debo hacer y qué documentos necesito?')"><span class="ic">✏️</span><b>Cambiar el contrato</b></button>
+   <button class="card c6" style="animation-delay:.25s" onclick="preguntaRapida('El contratista no está cumpliendo. ¿Qué debo hacer como supervisor y cuál es el procedimiento?')"><span class="ic">⚠️</span><b>No está cumpliendo</b></button>
+   <button class="card c5" style="animation-delay:.3s" onclick="preguntaRapida('El contrato terminó. ¿Cómo se hace la liquidación y el cierre del expediente?')"><span class="ic">🏁</span><b>El contrato terminó</b></button>
   </div>
-  <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#0F4761,#139A8E)" onclick="toast('Módulo SISPSEC: paso a paso del cargue de un CPS (se arma con el flujo real del sistema)')"><span class="ic">🧾</span><b>SISPSEC · Cargue de CPS<br><small style="font-weight:400;opacity:.85">Paso a paso para el usuario</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
+  <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#0F4761,#139A8E)" onclick="toast('🚧 Próximamente: tutorial paso a paso del cargue de un CPS en SISPSEC')"><span class="ic">🧾</span><b>SISPSEC · Cargue de CPS<br><small style="font-weight:400;opacity:.85">Paso a paso para el usuario</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <div class="books">
-   <div class="book" style="background:linear-gradient(135deg,#0F4761,#1F6C8F)"><span>📘</span>Manual de Contratación</div>
-   <div class="book" style="background:linear-gradient(135deg,#1B6B3A,#2E8B57)"><span>📗</span>Manual de Supervisión</div>
+   <div class="book" role="button" onclick="abrirDoc('M-GABS-01')" style="cursor:pointer;background:linear-gradient(135deg,#0F4761,#1F6C8F)"><span>📘</span>Manual de Contratación</div>
+   <div class="book" role="button" onclick="abrirDoc('M-GABS-02')" style="cursor:pointer;background:linear-gradient(135deg,#1B6B3A,#2E8B57)"><span>📗</span>Manual de Supervisión</div>
   </div>
  </section>
 
@@ -304,7 +314,7 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 
  <!-- LISTA -->
  <section class="view" id="v-list">
-  <div class="bar"><b>✅ Antes de certificar un pago</b><button class="pill" onclick="toast('Imprime la lista')">🖨️</button></div>
+  <div class="bar"><b>✅ Antes de certificar un pago</b><button class="pill" onclick="window.print()">🖨️</button></div>
   <div class="prog"><b id="pc"></b><div class="bar2"><i id="pg"></i></div></div>
   <div id="cks"></div>
   <div class="mini"><svg class="owl" id="owlList" width="88" height="100" viewBox="0 0 200 232" onclick="poke(this)"><use href="#owlArt"/></svg>
@@ -411,7 +421,7 @@ function drawStep(){const s=STEPS[si];
   ${s.list?`<div class="row"><button class="btn y" onclick="show('list')">✅ Abrir mi lista de chequeo</button></div>`:''}
   ${s.form?`<div class="row"><button class="btn y" onclick="preview('${s.form}')">📄 Ver formato ${s.form}</button></div>`:''}
   ${s.flow?`<div class="row"><button class="btn y" onclick="show('flow');setTimeout(playFlow,500)">🔀 Ver el recorrido</button></div>`:''}
-  <div class="row"><button class="btn g" onclick="toast('Abre el M-GABS-02 en el numeral exacto')">📖 Ver lo que dice el manual</button></div>`;
+  <div class="row"><button class="btn g" onclick="abrirDoc('M-GABS-02')">📖 Ver lo que dice el manual</button></div>`;
  $('#nextBtn').textContent=si===STEPS.length-1?'🏆 Terminar':'Siguiente ➡️';
  mood($('#owlStep'),'happy',600);type($('#bStep'),s.o)}
 function step(d){if(si+d>=STEPS.length){celebrate();toast('¡Ruta completada! 🏆');show('home');si=0;return}si=Math.max(0,si+d);drawStep()}
@@ -483,6 +493,32 @@ function drawForms(q){cargarCatalogo();if(CARGADO&&FORMS.length&&!FORMS[0][4]&&F
   <button class="ib" onclick="preview('${f[1]}')" title="Ver">👁️</button><button class="ib d" onclick="dl('${f[1]}')" title="Abrir">⬇</button></div>`}).join('')
   +(res.length>80?`<p style="text-align:center;color:#5B6675">… y ${res.length-80} más. Escribe en el buscador para encontrarlo 🔎</p>`:'')
   ||'<p style="text-align:center;color:#5B6675">No encontré ese documento 🤔</p>'}
+
+/* ---- Instalar, compartir, letra y atajos ---- */
+const URL_APP='https://fapeva17-cyber.github.io/lex-manuales-gabs/';
+function preguntaRapida(q){show('ask');setTimeout(()=>ask(q),350)}
+function letra(){const z=[1,1.12,1.25],i=(z.indexOf(+(localStorage.lexZoom||1))+1)%z.length;localStorage.lexZoom=z[i];document.body.style.zoom=z[i];toast(['Letra normal','Letra grande','Letra muy grande'][i])}
+if(localStorage.lexZoom)document.body.style.zoom=localStorage.lexZoom;
+let pideInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pideInstalar=e});
+window.addEventListener('appinstalled',()=>{toast('✅ ¡Lex quedó instalado!');const b=$('#bInst');if(b)b.style.display='none'});
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(instalada())addEventListener('DOMContentLoaded',()=>{const b=$('#bInst');if(b)b.style.display='none'});
+function hoja(html){let h=$('#hoja');if(!h){h=document.createElement('div');h.id='hoja';h.onclick=e=>{if(e.target===h)h.classList.remove('on')};document.body.appendChild(h)}
+ h.innerHTML='<div class="hj"><button class="hx" onclick="this.closest(\'#hoja\').classList.remove(\'on\')">✕</button>'+html+'</div>';h.classList.add('on')}
+function instalar(){
+ if(pideInstalar){pideInstalar.prompt();pideInstalar.userChoice.finally(()=>pideInstalar=null);return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ hoja(`<h3>📲 Instala Lex</h3>${ios?'<p>En el iPhone, ábrela en <b>Safari</b>:</p><p>1️⃣ Toca <b>Compartir</b> ⬆️ (abajo).<br>2️⃣ Elige <b>Agregar a inicio</b>.<br>3️⃣ Toca <b>Agregar</b>.</p>':'<p><b>En el celular (Chrome):</b> toca <b>⋮</b> › <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</p><p><b>En el computador (Chrome o Edge):</b> toca el ícono <b>⊕ Instalar</b> al final de la barra de direcciones, o <b>⋮</b> › <b>Instalar Lex</b>.</p>'}<p style="color:#5B6675">Queda con el ícono del búho, como una app más.</p>`)}
+function compartir(){
+ const d={title:'Lex · Manuales GABS Inírida',text:'Consulta los manuales de contratación y supervisión de la Alcaldía de Inírida con Lex 🦉',url:URL_APP};
+ const wa='https://wa.me/?text='+encodeURIComponent(d.text+' '+URL_APP);
+ hoja(`<h3>🔗 Comparte Lex</h3><img src="icons/qr.png" alt="Código QR de la app" style="width:210px;height:210px;display:block;margin:6px auto;border-radius:12px"><p style="text-align:center;color:#5B6675">Escanea el código con la cámara</p>
+ <div class="hb">${navigator.share?'<button class="hp" onclick="navigator.share('+JSON.stringify(d).replace(/"/g,'&quot;')+').catch(()=>{})">📤 Compartir</button>':''}<a class="hw" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="hc" onclick="navigator.clipboard.writeText(URL_APP).then(()=>toast('📋 Enlace copiado'))">📋 Copiar enlace</button></div>`)}
+function abrirDoc(t){const m=String(t).match(/(M|PR|F|G)-GABS-\d+/);if(!m){show('forms');return}cargarCatalogo();let n=0;
+ (function busca(){const f=FORMS.find(x=>x[1]===m[0]&&(x[4]||x[5]));if(f){open(f[5]||f[4],'_blank','noopener');return}if(++n<20)setTimeout(busca,250);else{show('forms');toast('Búscalo en Formatos: '+m[0])}})()}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 function preview(code){const f=FORMS.find(x=>x[1]===code)||['','',code,'w'];
  if(f[4]){const rev=f[7]&&!/vigente/i.test(f[7]);
   $('#sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>${code}</b><button class="pill" onclick="$('#modal').classList.remove('on')">✕</button></div>
@@ -534,7 +570,7 @@ function pintaLocal(q){
  const owl=$('#owlAsk'),chat=$('#chat');const n=q.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  let best=null,sc=0;for(const it of KB){const s=it.k.filter(k=>n.includes(k)).length;if(s>sc){sc=s;best=it}}
  owl.classList.remove('think');
-  if(best){mood(owl,'happy');$('#bAsk').innerHTML='¡Lo encontré! 🎉';chat.insertAdjacentHTML('beforeend',`<div class="msg bot">${best.a}<span class="src">📖 Fuente: ${best.r}</span><button class="chip" onclick="toast('Abre el numeral en el manual')">📖 Ver en el manual</button>${best.f?`<button class="chip y" onclick="preview('${best.f}')">📄 ${best.f}</button>`:''}</div>`)}
+  if(best){mood(owl,'happy');$('#bAsk').innerHTML='¡Lo encontré! 🎉';chat.insertAdjacentHTML('beforeend',`<div class="msg bot">${best.a}<span class="src">📖 Fuente: ${best.r}</span><button class="chip" onclick="abrirDoc('${String(best.r).replace(/'/g,'')}')">📖 Ver en el manual</button>${best.f?`<button class="chip y" onclick="preview('${best.f}')">📄 ${best.f}</button>`:''}</div>`)}
   else{mood(owl,'wave');$('#bAsk').innerHTML='Hmm… esa no me la sé 🤔';chat.insertAdjacentHTML('beforeend',`<div class="msg bot">No encontré eso en los manuales. Prueba con otras palabras o pregúntale a la Oficina Jurídica.<br><button class="chip y" onclick="show('send')">✉️ Enviar mi consulta</button></div>`)}
   chat.lastElementChild.scrollIntoView({behavior:'smooth',block:'end'})}
 /* ---------- asesor: ¿qué voy a contratar? ---------- */
