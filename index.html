@@ -626,9 +626,23 @@ if(instalada())addEventListener('DOMContentLoaded',()=>{const b=$('#bInst');if(b
 function hoja(html){let h=$('#hoja');if(!h){h=document.createElement('div');h.id='hoja';h.onclick=e=>{if(e.target===h)h.classList.remove('on')};document.body.appendChild(h)}
  h.innerHTML='<div class="hj"><button class="hx" onclick="this.closest(\'#hoja\').classList.remove(\'on\')">✕</button>'+html+'</div>';h.classList.add('on')}
 function instalar(){
- if(pideInstalar){pideInstalar.prompt();pideInstalar.userChoice.finally(()=>pideInstalar=null);return}
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- hoja(`<h3>📲 Instala Lex</h3>${ios?'<p>En el iPhone, ábrela en <b>Safari</b>:</p><p>1️⃣ Toca <b>Compartir</b> ⬆️ (abajo).<br>2️⃣ Elige <b>Agregar a inicio</b>.<br>3️⃣ Toca <b>Agregar</b>.</p>':'<p><b>En el celular (Chrome):</b> toca <b>⋮</b> › <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</p><p><b>En el computador (Chrome o Edge):</b> toca el ícono <b>⊕ Instalar</b> al final de la barra de direcciones, o <b>⋮</b> › <b>Instalar Lex</b>.</p>'}<p style="color:#5B6675">Queda con el ícono del búho, como una app más.</p>`)}
+ if(pideInstalar){const e=pideInstalar;e.prompt();e.userChoice.then(r=>{if(r.outcome!=='accepted')toast('Puedes instalarla cuando quieras')}).finally(()=>pideInstalar=null);return}
+ const b=$('#bInst');if(b&&!b.dataset.esp){b.dataset.esp=1;b.textContent='⏳ Un momento…';let n=0;const t=setInterval(()=>{if(pideInstalar||++n>12){clearInterval(t);b.textContent='📲 Instalar';delete b.dataset.esp;pideInstalar?instalar():ayudaInstalar()}},250);return}
+}
+function ayudaInstalar(){
+ const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
+ const dentro=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|GSA\/|Messenger|TikTok/i.test(ua);
+ const raro=and&&!/Chrome\//.test(ua)||/Firefox|FxiOS|OPR\//.test(ua);
+ const crios=ios&&/CriOS|EdgiOS/.test(ua);
+ let h='<h3>📲 Instala Lex</h3>';
+ if(instalada())h+='<p>✅ Ya estás usando Lex instalada.</p>';
+ else if(dentro&&and)h+=`<p>Abriste Lex desde otra aplicación (WhatsApp, Gmail, Facebook…). Ahí no se puede instalar.</p><p><a class="btn" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#0F4761;color:#fff;text-decoration:none;font-weight:700" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a></p><p>Luego toca otra vez <b>📲 Instalar</b>.</p>`;
+ else if(dentro||crios)h+=`<p>${dentro?'Abriste Lex desde otra aplicación. Ahí no se puede instalar.':'En el iPhone solo se instala desde <b>Safari</b>.'}</p><p>1️⃣ Toca <b>···</b> o <b>⬆️</b> y elige <b>Abrir en Safari</b>${dentro?' (o en Chrome si es Android)':''}.<br>2️⃣ En Safari toca <b>Compartir</b> ⬆️.<br>3️⃣ Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</p>`;
+ else if(/SamsungBrowser/.test(ua))h+='<p>En el navegador de Samsung:</p><p>1️⃣ Toca <b>≡</b> (abajo a la derecha).<br>2️⃣ Elige <b>Agregar página a</b> › <b>Pantalla de inicio</b>.</p><p>Si ya la instalaste, búscala con el ícono del búho 🦉.</p>';
+ else if(ios)h+='<p>En el iPhone:</p><p>1️⃣ Toca <b>Compartir</b> ⬆️ (abajo o arriba).<br>2️⃣ Elige <b>Agregar a inicio</b>.<br>3️⃣ Toca <b>Agregar</b>.</p>';
+ else if(raro)h+=`<p>Este navegador no instala apps fácilmente. Ábrela en <b>Chrome</b> o <b>Edge</b> y toca <b>📲 Instalar</b>.</p>${and?`<p><a style="display:block;text-align:center;padding:12px;border-radius:12px;background:#0F4761;color:#fff;text-decoration:none;font-weight:700" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a></p>`:''}`;
+ else h+=`<p>Si ya la instalaste, búscala en tu ${and?'pantalla de inicio':'escritorio o menú de inicio'} con el ícono del búho 🦉.</p><p>Si no, ${and?'toca <b>⋮</b> (arriba a la derecha) › <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.':'toca el ícono <b>⊕</b> al final de la barra de direcciones, o <b>⋮</b> › <b>Transmitir, guardar y compartir</b> › <b>Instalar Lex</b>.'}</p>`;
+ hoja(h+'<p style="color:#5B6675">Queda con el ícono del búho, como una app más.</p>')}
 function compartir(){
  const d={title:'Lex · Manuales GABS Inírida',text:'Consulta los manuales de contratación y supervisión de la Alcaldía de Inírida con Lex 🦉',url:URL_APP};
  const wa='https://wa.me/?text='+encodeURIComponent(d.text+' '+URL_APP);
