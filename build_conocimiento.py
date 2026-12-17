@@ -1,0 +1,165 @@
+"""Genera conocimiento_lex.json a partir de la carpeta publicada GABS_2026_PUBLICADOS.
+
+Uso:
+  python3 build_conocimiento.py <carpeta_con_PDF> <Listado_maestro_GABS_publicado.xlsx> conocimiento_lex.json
+
+La carpeta debe tener los PDF de 01_Manuales y 02_Procedimientos, con nombres que empiecen por su código
+(M-GABS-01..., PR-GABS-03...). Se extrae el texto con pdftotext (poppler-utils).
+El listado maestro publicado aporta el catálogo: manuales, procedimientos (PDF y flujograma) y formatos
+(enlace al editable y al PDF).
+"""
+import collections, json, os, re, subprocess, sys
+import openpyxl
+
+FIX = {'secop': 'SECOP', 'mae': 'MAE', 'paa': 'PAA', 'inirida': 'Inírida', 'mipyme': 'Mipyme', 'cps': 'CPS',
+       'esal': 'ESAL', 'cdp': 'CDP', 'smmlv': 'SMMLV', 'ojc': 'OJC'}
+
+
+def texto_pdf(ruta):
+    return subprocess.run(['pdftotext', '-q', ruta, '-'], capture_output=True, text=True).stdout
+
+
+def oracion(t):
+    t = re.sub(r'\s+', ' ', t).strip(' .')
+    letras = [c for c in t if c.isalpha()]
+    if letras and sum(c.isupper() for c in letras) / len(letras) > 0.8:
+        t = t.lower().capitalize()
+        t = re.sub(r'\b(\w+)\b', lambda m: FIX.get(m.group(1), m.group(1)), t)
+    return t
+
+
+def lineas_limpias(txt):
+    lineas = [l.rstrip() for l in txt.replace('\f', '\n').split('\n')]
+    cuenta = collections.Counter(l.strip() for l in lineas if l.strip())
+    fuera = {l for l, n in cuenta.items() if n >= 5 and len(l) < 90 and not re.match(r'^\d+(\.\d+)*\.?\s', l)}
+    out = []
+    for l in lineas:
+        s = l.strip()
+        if s in fuera or re.match(r'^(P[áa]gina\s+)?\d+\s+de\s+\d+$', s) or re.match(r'^Versi[óo]n:?\s*\d+$', s):
+            continue
+        out.append(s)
+    return out
+
+
+def unir(lineas):
+    """Une las líneas cortadas del PDF en párrafos."""
+    pars, buf = [], ''
+    for s in lineas:
+        if not s:
+            if buf: pars.append(buf); buf = ''
+            continue
+        if buf and (re.match(r'^[•\-–*]\s|^[a-zñ]\)\s|^\d+\)\s', s)):
+            pars.append(buf); buf = s
+        else:
+            buf = (buf + ' ' + s).strip() if buf else s
+            if buf.endswith('-') and not buf.endswith(' -'):
+                buf = buf[:-1]
+    if buf: pars.append(buf)
+    return [re.sub(r'\s+([,.;:)])', r'\1', p) for p in pars]
+
+
+def partir(texto, maximo=3500):
+    partes, buf = [], ''
+    for p in texto.split('\n\n'):
+        while len(p) > maximo:                # párrafos gigantes (tablas aplanadas)
+            corte = p.rfind('. ', 0, maximo)
+            corte = corte + 1 if corte > maximo // 2 else maximo
+            if buf: partes.append(buf); buf = ''
+            partes.append(p[:corte]); p = p[corte:].strip()
+        if len(buf) + len(p) > maximo and buf:
+            partes.append(buf); buf = ''
+        buf += p + '\n\n'
+    if buf.strip(): partes.append(buf)
+    return [x.strip() for x in partes if len(x.strip()) > 40]
+
+
+def secciones_manual(lineas):
+    # el texto empieza después de la tabla de contenido: última aparición de "1. Presentación"
+    ini = max(i for i, l in enumerate(lineas) if re.match(r'^1\.?\s+Presentaci[óo]n', l, re.I))
+    secs, actual = [], None
+    for l in lineas[ini:]:
+        m = re.match(r'^(\d{1,2}(?:\.\d{1,2}){0,4})\.?\s+([A-ZÁÉÍÓÚÑ(“"].{2,150})$', l)
+        if m and int(m.group(1).split('.')[0]) <= 20 and not re.search(r'[.;:,]$', l):
+            actual = {'num': m.group(1), 'titulo': oracion(m.group(2)), 'l': []}
+            secs.append(actual)
+        elif actual is not None:
+            actual['l'].append(l)
+    return secs
+
+
+def secciones_procedimiento(lineas):
+    secs, actual = [], {'num': '0', 'titulo': 'Ficha del procedimiento', 'l': []}
+    secs.append(actual)
+    for l in lineas:
+        m = re.match(r'^(\d{1,2})\.\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ,Y/]{4,80})$', l)
+        if m:
+            actual = {'num': m.group(1), 'titulo': oracion(m.group(2)), 'l': []}
+            secs.append(actual)
+        else:
+            actual['l'].append(l)
+    return secs
+
+
+def trocea(ruta, codigo, nombre, es_manual):
+    lineas = lineas_limpias(texto_pdf(ruta))
+    secs = secciones_manual(lineas) if es_manual else secciones_procedimiento(lineas)
+    trozos, vistos = [], collections.Counter()
+    for s in secs:
+        texto = '\n\n'.join(unir(s['l']))
+        for k, p in enumerate(partir(texto)):
+            base = f'{codigo}-{s["num"]}'
+            vistos[base] += 1
+            tid = base if vistos[base] == 1 else f'{base}-{vistos[base]}'
+            trozos.append({'id': tid, 'doc': codigo, 'manual': f'{codigo} {nombre}', 'num': s['num'],
+                           'titulo': s['titulo'] + (f' (parte {k + 1})' if k else ''), 'texto': p})
+    return trozos
+
+
+def catalogo(xlsx):
+    ws = openpyxl.load_workbook(xlsx).active
+    cab = None
+    out = {'manuales': [], 'procedimientos': [], 'formatos': [], 'corte': ''}
+    for fila in ws.iter_rows():
+        v = [c.value for c in fila]
+        if v and isinstance(v[0], str) and 'corte' in v[0]:
+            m = re.search(r'corte (\d{1,2}/\d{1,2}/\d{4})', v[0]); out['corte'] = m.group(1) if m else ''
+        if v[:2] == ['Tipo', 'Código']:
+            cab = v; continue
+        if not cab or not v[1]:
+            continue
+        d = dict(zip(cab, fila))
+        enlace = lambda k: (d[k].hyperlink.target if d.get(k) is not None and d[k].hyperlink else '')
+        item = {'codigo': str(d['Código'].value).strip(), 'nombre': str(d['Nombre del documento'].value).strip(),
+                'version': d['Versión'].value, 'fecha': d['Fecha'].value, 'estado': d['Estado'].value,
+                'carpeta': d['Carpeta'].value}
+        tipo = d['Tipo'].value
+        if tipo == 'M':
+            item['pdf'] = enlace('PDF'); out['manuales'].append(item)
+        elif tipo == 'PR':
+            item['pdf'] = enlace('PDF'); item['flujo'] = enlace('Flujograma'); out['procedimientos'].append(item)
+        elif tipo in ('F', 'G'):
+            ed = enlace('Editable (Word/Excel – solo formatos)')
+            item['url'] = ed or enlace('PDF')
+            item['pdf'] = enlace('PDF')
+            item['tipo'] = 'x' if re.search(r'matriz|excel|xlsx|hoja de c[áa]lculo|cuadro|control de ejecuci|factor|acta de costos|ficha', item['nombre'], re.I) else 'w'
+            cat = (item['carpeta'] or '').split('/')[-1]
+            item['categoria'] = re.sub(r'^\d+_', '', cat).replace('_', ' ')
+            out['formatos'].append(item)
+    return out
+
+
+if __name__ == '__main__':
+    carpeta, xlsx, salida = sys.argv[1:4]
+    cat = catalogo(xlsx)
+    nombres = {d['codigo']: d['nombre'] for d in cat['manuales'] + cat['procedimientos']}
+    trozos = []
+    for f in sorted(os.listdir(carpeta)):
+        m = re.match(r'^((?:M|PR)-GABS-\d{2})', f)
+        if not m or not f.lower().endswith('.pdf'):
+            continue
+        cod = m.group(1)
+        trozos += trocea(os.path.join(carpeta, f), cod, nombres.get(cod, ''), cod.startswith('M-'))
+    json.dump({'version': 'Publicado ' + cat['corte'], 'trozos': trozos, 'catalogo': cat},
+              open(salida, 'w', encoding='utf-8'), ensure_ascii=False)
+    print(len(trozos), 'apartes,', sum(len(t['texto']) for t in trozos), 'caracteres;',
+          len(cat['formatos']), 'formatos,', len(cat['procedimientos']), 'procedimientos')
