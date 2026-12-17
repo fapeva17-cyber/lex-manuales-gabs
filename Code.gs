@@ -136,7 +136,7 @@ function cargarConocimiento_() {
     var partes = cache.getAll(claves);
     if (Object.keys(partes).length === +n) return JSON.parse(claves.map(function (c) { return partes[c]; }).join(''));
   }
-  var id = PropertiesService.getScriptProperties().getProperty('KB_ARCHIVO_ID');
+  var id = PropertiesService.getScriptProperties().getProperty('KB_ARCHIVO_ID') || '1uCN24-cXA9B1Y6ydPsIdU3uILGN4oNfX';
   if (!id) throw new Error('Falta la propiedad KB_ARCHIVO_ID');
   var txt = DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8');
   var trozos = {}, tam = 90000, k = 0;

@@ -19,7 +19,7 @@ Entra a ⚙️ **Configuración del proyecto > Propiedades del script > Agregar 
 | Propiedad | Valor |
 |---|---|
 | `ANTHROPIC_API_KEY` | tu llave de la API de Claude (empieza por `sk-ant-`) |
-| `KB_ARCHIVO_ID` | el id del paso 1 |
+| `KB_ARCHIVO_ID` | (opcional) ya viene puesto el de `conocimiento_lex.json`. Solo cámbialo si subes un json nuevo |
 | `LIMITE_DIA` | `300` (puedes cambiarlo) |
 | `REGISTRO_ID` | (opcional) el id de una hoja de cálculo nueva, para ver preguntas y consumo |
 | `MODELO` | (opcional) vacío = `claude-opus-5-5`. Alternativas más económicas: `claude-sonnet-5-5`, `claude-haiku-5-5` |
