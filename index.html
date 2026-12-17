@@ -575,7 +575,11 @@ function cargarCatalogo(){if(CARGADO||!(typeof google!=='undefined'&&google.scri
 function drawForms(q){cargarCatalogo();if(CARGADO&&FORMS.length&&!FORMS[0][4]&&FORMS.length<20)return;
  $('#filt').innerHTML=STAGES.map(s=>`<button class="${s===fstage?'on':''}" onclick="fstage='${s}';drawForms($('#v-forms input').value)">${s}</button>`).join('');
  const n=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- const res=FORMS.filter(f=>(fstage==='Todos'||f[0]===fstage)&&n(f.slice(0,3).join(' ')).includes(n(q||'')));
+ const VAC=new Set(['de','del','la','las','el','los','para','por','y','e','o','en','a','con','un','una','al','que','formato','formatos']);
+ const pal=n(q||'').split(/[^a-z0-9ñ-]+/).filter(w=>w&&!VAC.has(w));
+ const raiz=w=>[w].concat(w.length>4&&/es$/.test(w)?[w.slice(0,-2)]:[],w.length>3&&/s$/.test(w)?[w.slice(0,-1)]:[]);
+ const tiene=(h,ws,w)=>/\d/.test(w)?h.includes(w):raiz(w).some(r=>ws.some(x=>x.startsWith(r)));
+ const res=FORMS.filter(f=>(fstage==='Todos'||f[0]===fstage)&&(()=>{const h=n(f.slice(0,3).join(' ')),ws=h.split(/[^a-z0-9ñ]+/);return pal.every(w=>tiene(h,ws,w))})());
  const ic=t=>t==='p'?['📘','PDF','p']:t==='x'?['📊','EXCEL','x']:['📝','WORD','w'];
  $('#flist').innerHTML=res.slice(0,80).map((f,k)=>{const [e,l,c]=ic(f[3]);return `<div class="fm" style="animation-delay:${Math.min(k,15)*.03}s">
   <div class="fi ${c}"><span>${e}</span>${l}</div>
