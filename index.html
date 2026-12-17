@@ -450,7 +450,7 @@ const FORMS=[['Inicio','F-GABS-101','Lista de verificación para el acta de inic
 let fstage='Todos',STAGES=['Todos','Inicio','Ejecución','Pagos','Novedades','Cierre'],CARGADO=false;
 const CORTO={'PAA y Banco de proyectos':'PAA','Estudios previos':'Estudios previos','Listas de chequeo':'Listas de chequeo','Actos de seleccion':'Selección','Minutas':'Minutas','Ejecucion supervision y liquidacion':'Ejecución y liquidación'};
 /* ---- Conexión: Apps Script (google.script.run) o GitHub Pages + Worker de Cloudflare ---- */
-const LEX_API='';   // dirección del Worker de Cloudflare, p. ej. https://lex-gabs.tucuenta.workers.dev
+const LEX_API='https://lex-gabs.fapeva17.workers.dev';   // dirección del Worker de Cloudflare, p. ej. https://lex-gabs.tucuenta.workers.dev
 if(!(typeof google!=='undefined'&&google.script&&google.script.run)){
  function R(){}
  R.prototype.withSuccessHandler=function(f){this.s=f;return this};
