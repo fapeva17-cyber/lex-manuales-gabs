@@ -212,7 +212,15 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 .cta .rl{display:flex;justify-content:space-between;font-size:10.5px;color:#5B6675}
 .cta ul{list-style:none;margin:12px 0 0;padding:0 0 0 14px;border-left:3px solid #E3EAF0}.cta li{position:relative;padding:4px 0 8px 10px;font-size:13.5px}
 .cta li:before{content:'';position:absolute;left:-22px;top:8px;width:13px;height:13px;border-radius:50%;background:#139A8E;border:3px solid #fff;box-shadow:0 0 0 1px #139A8E}
-.cta li small{display:block;color:#5B6675;font-size:12px}.cta .mot{background:#FFF4E0;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:13.5px}
+.cta li small{display:block;color:#5B6675;font-size:12px}
+.cta .pas{list-style:none;margin:12px 0 0;padding:0;border-left:0}.pas li{display:flex;gap:10px;padding:0 0 12px;position:relative;border:0;font-size:14px}
+.pas li:before{display:none}.pas li:after{content:'';position:absolute;left:13px;top:28px;bottom:0;width:3px;background:#E3EAF0}.pas li:last-child:after{display:none}
+.pas .bo{flex:0 0 29px;height:29px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:#E3EAF0;color:#7A8696;z-index:1}
+.pas .s-h .bo{background:#139A8E;color:#fff}.pas .s-h:after{background:#139A8E}
+.pas .s-a .bo{background:#F5B731;color:#0F4761;animation:lat 1.4s infinite}.pas .s-a b{color:#0F4761}
+.pas .s-d .bo{background:#E8590C;color:#fff}.pas .s-n{opacity:.45}.pas .s-n b{text-decoration:line-through}
+.pas .s-p b{color:#7A8696;font-weight:600}.pas small{display:block;color:#5B6675;font-size:12px}
+@keyframes lat{0%,100%{box-shadow:0 0 0 0 rgba(245,183,49,.7)}50%{box-shadow:0 0 0 8px rgba(245,183,49,0)}}.cta .mot{background:#FFF4E0;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:13.5px}
 #hoja{position:fixed;inset:0;background:rgba(15,40,60,.45);display:none;align-items:flex-end;justify-content:center;z-index:99}#hoja.on{display:flex}
 #hoja .hj{background:#fff;width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:20px 20px 28px;position:relative;animation:sube .25s ease}
 #hoja h3{margin:0 0 8px;color:#0F4761}#hoja p{margin:8px 0;line-height:1.45}#hoja .hx{position:absolute;right:14px;top:12px;border:0;background:#EEF3F7;border-radius:50%;width:34px;height:34px;font-size:16px}
@@ -258,7 +266,7 @@ h2.t{margin:4px 18px 10px;font-size:20px}
    <button class="card c6" style="animation-delay:.25s" onclick="preguntaRapida('El contratista no está cumpliendo. ¿Qué debo hacer como supervisor y cuál es el procedimiento?')"><span class="ic">⚠️</span><b>No está cumpliendo</b></button>
    <button class="card c5" style="animation-delay:.3s" onclick="preguntaRapida('El contrato terminó. ¿Cómo se hace la liquidación y el cierre del expediente?')"><span class="ic">🏁</span><b>El contrato terminó</b></button>
   </div>
-  <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#E8590C,#F5B731)" onclick="show('cuenta')"><span class="ic">💵</span><b>¿Dónde va mi cuenta?<br><small style="font-weight:400;opacity:.9">Consulta con tu cédula</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
+  <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#E8590C,#F5B731)" onclick="show('cuenta')"><span class="ic">📄</span><b>¿Dónde va mi contrato?<br><small style="font-weight:400;opacity:.9">Consulta con tu cédula</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#0F4761,#139A8E)" onclick="toast('🚧 Próximamente: tutorial paso a paso del cargue de un CPS en SISPSEC')"><span class="ic">🧾</span><b>SISPSEC · Cargue de CPS<br><small style="font-weight:400;opacity:.85">Paso a paso para el usuario</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <div class="books">
    <div class="book" role="button" onclick="abrirDoc('M-GABS-01')" style="cursor:pointer;background:linear-gradient(135deg,#0F4761,#1F6C8F)"><span>📘</span>Manual de Contratación</div>
@@ -290,14 +298,14 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 
  <!-- ASESOR: ¿QUÉ VOY A CONTRATAR? -->
  <section class="view" id="v-cuenta">
-  <div class="bar"><b>💵 ¿Dónde va mi cuenta?</b><button class="pill" onclick="show('home')">✕</button></div>
+  <div class="bar"><b>📄 ¿Dónde va mi contrato?</b><button class="pill" onclick="show('home')">✕</button></div>
   <div class="mini"><svg class="owl" id="owlCta" width="88" height="100" viewBox="0 0 200 232" onclick="poke(this)"><use href="#owlArt"/></svg>
-   <div class="bubble" id="bCta">Escribe tu cédula y te muestro en qué va tu cuenta de cobro 🧾</div></div>
+   <div class="bubble" id="bCta">Escribe tu cédula y te muestro en qué paso va tu contrato de prestación de servicios 📄</div></div>
   <form class="frm" onsubmit="event.preventDefault();verCuenta()">
    <label for="cCed">Tu número de cédula o NIT</label>
    <input id="cCed" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Solo números, sin puntos">
    <div class="row" style="margin:14px 0 0"><button class="btn g" style="width:100%">🔎 Consultar</button></div>
-   <p style="font-size:12.5px;color:#5B6675;margin:10px 2px 0">🔒 Solo mostramos el estado y las fechas. Nunca el valor ni datos personales. Esta consulta no usa inteligencia artificial.</p>
+   <p style="font-size:12.5px;color:#5B6675;margin:10px 2px 0">🔒 Solo mostramos los pasos y las fechas. Nunca el valor, el objeto ni datos personales. Esta consulta no usa inteligencia artificial.</p>
   </form>
   <div id="cRes"></div>
  </section>
@@ -518,30 +526,30 @@ function drawForms(q){cargarCatalogo();if(CARGADO&&FORMS.length&&!FORMS[0][4]&&F
 /* ---- Instalar, compartir, letra y atajos ---- */
 const URL_APP='https://fapeva17-cyber.github.io/lex-manuales-gabs/';
 
-/* ---- ¿Dónde va mi cuenta? (no usa IA; lee el radicado de SISPSEC a través del Worker) ---- */
-const ETAPAS=['Radicada','Revisión jurídica','Contabilidad','Tesorería','Pagada'];
-function etapa(c){const t=(c.estado+' '+(c.hitos||[]).map(h=>h.evento).join(' ')).toLowerCase();
- return c.pagada||/pagad/.test(c.estado.toLowerCase())?4:/tesorer/.test(t)?3:/contabil|traslad|financ/.test(t)?2:/revis|asign/.test(t)?1:0}
+/* ---- ¿Dónde va mi contrato? (prestación de servicios; no usa IA; lee el expediente de SISPSEC a través del Worker) ---- */
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 let cOcupado=false;
 function verCuenta(){const ced=$('#cCed').value.replace(/\D/g,'');const owl=$('#owlCta');
  if(ced.length<5){toast('✍️ Escribe tu número de cédula');return}
  if(!LEX_API||cOcupado){$('#cRes').innerHTML='<div class="cta">Esta consulta necesita internet 📶</div>';return}
- cOcupado=true;mood(owl,'think');$('#bCta').innerHTML='Buscando tu cuenta… <span class="dots"><span></span><span></span><span></span></span>';$('#cRes').innerHTML='';
+ cOcupado=true;mood(owl,'think');$('#bCta').innerHTML='Buscando tu contrato… <span class="dots"><span></span><span></span><span></span></span>';$('#cRes').innerHTML='';
  fetch(LEX_API.replace(/\/$/,'')+'/cuenta',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({cedula:ced})}).then(r=>r.json()).then(pintaCuenta).catch(()=>pintaCuenta({ok:false,error:'red'})).finally(()=>{cOcupado=false})}
 function pintaCuenta(r){const owl=$('#owlCta');owl.classList.remove('think');
- const msg={limite:'Hiciste muchas consultas seguidas. Espera unos minutos e intenta de nuevo ⏳',config:'La consulta de cuentas todavía se está configurando. Pregunta en la Oficina Jurídica 🛠️',cedula:'Revisa el número: escribe solo los números de tu cédula o NIT.',red:'No pude conectarme. Revisa tu internet e intenta otra vez 📶'};
- if(!r||!r.ok){mood(owl,'wave');$('#bCta').innerHTML='Uy, algo pasó 😕';$('#cRes').innerHTML=`<div class="cta">${msg[r&&r.error]||'No pude consultar en este momento. Intenta más tarde o escríbenos.'}<br><button class="chip y" onclick="show('send')">✉️ Escribir a la Oficina</button></div>`;return}
- if(!r.cuentas.length){mood(owl,'wave');$('#bCta').innerHTML='No encontré cuentas radicadas 🔍';
-  $('#cRes').innerHTML=`<div class="cta">${r.contratos?'Tienes contrato registrado, pero todavía no hay cuentas de cobro radicadas en la Oficina Jurídica.':'No encontré un contrato con ese número de cédula o NIT.'}<br><br>Si ya radicaste, pregúntale a tu supervisor o escríbenos.<br><button class="chip y" onclick="show('send')">✉️ Escribir a la Oficina</button></div>`;return}
- mood(owl,'happy');$('#bCta').innerHTML=r.cuentas.length>1?`Encontré ${r.cuentas.length} cuentas 🎉`:'¡La encontré! 🎉';
- $('#cRes').innerHTML=r.cuentas.map((c,k)=>{const e=etapa(c);
-  return `<div class="cta" style="animation-delay:${k*.08}s"><h3>Contrato ${esc(c.contrato)}${c.tipo?' · '+esc(c.tipo):''}</h3>
-  <span class="es ${c.devuelta?'dv':c.pagada?'ok':''}">${c.devuelta?'↩️':c.pagada?'✅':'⏳'} ${esc(c.estado)}</span>
-  <div class="rail">${ETAPAS.map((x,i)=>`<i class="${i<=e?'on':''}"></i>`).join('')}</div><div class="rl">${ETAPAS.map(x=>`<span>${x}</span>`).join('')}</div>
-  ${c.devuelta&&c.devolucion?`<div class="mot">↩️ <b>Motivo de la devolución:</b> ${esc(c.devolucion)}<br><small>Corrígela dentro de los 5 días hábiles siguientes. Al radicar de nuevo, el turno vuelve a empezar.</small></div>`:''}
-  <ul>${(c.hitos&&c.hitos.length?c.hitos:[{evento:'Radicada',fecha:c.radicada}]).map(h=>`<li><b>${esc(h.evento)}</b>${h.vuelta>1?' · vuelta '+h.vuelta:''}<small>${esc(h.fecha)}</small>${h.detalle?`<small>${esc(h.detalle)}</small>`:''}</li>`).join('')}${c.pago?`<li><b>Pagada</b><small>${esc(c.pago)}</small></li>`:''}</ul>
-  <small style="color:#5B6675">Radicado ${esc(c.id)}</small></div>`}).join('')}
+ const msg={limite:'Hiciste muchas consultas seguidas. Espera unos minutos e intenta de nuevo ⏳',config:'La consulta todavía se está configurando. Pregunta en la Oficina Jurídica 🛠️',cedula:'Revisa el número: escribe solo los números de tu cédula o NIT.',red:'No pude conectarme. Revisa tu internet e intenta otra vez 📶'};
+ const escribir=`<button class="chip y" onclick="show('send')">✉️ Escribir a la Oficina</button>`;
+ if(!r||!r.ok){mood(owl,'wave');$('#bCta').innerHTML='Uy, algo pasó 😕';$('#cRes').innerHTML=`<div class="cta">${msg[r&&r.error]||'No pude consultar en este momento. Intenta más tarde o escríbenos.'}<br>${escribir}</div>`;return}
+ const ex=r.expedientes||[];
+ if(!ex.length){mood(owl,'wave');$('#bCta').innerHTML='No encontré tu contrato 🔍';
+  $('#cRes').innerHTML=`<div class="cta">No encontré un contrato de prestación de servicios en trámite con ese número de cédula.<br><br>Si ya cargaste tus documentos, pregúntale a la dependencia que te contrata o escríbenos.<br>${escribir}</div>`;return}
+ mood(owl,'happy');$('#bCta').innerHTML=ex.length>1?`Encontré ${ex.length} contratos en trámite 🎉`:'¡Lo encontré! 🎉';
+ $('#cRes').innerHTML=ex.map((e,k)=>{const P=e.pasos||[],act=P.find(p=>p.actual),lis=P.filter(p=>/hecho/.test(p.estado)).length,fin=!act;
+  const cls=p=>'s-'+(p.estado==='devuelto'?'d':p.estado==='no_aplica'?'n':/hecho/.test(p.estado)?'h':p.actual?'a':'p');
+  const ico=p=>p.estado==='devuelto'?'↩':p.estado==='no_aplica'?'–':/hecho/.test(p.estado)?'✓':p.n;
+  const est=fin?['ok','✅ ¡Listo para suscribir el acta de inicio!']:act.estado==='devuelto'?['dv','↩️ Devuelto para correcciones']:['','⏳ Va en: '+esc(act.t)];
+  return `<div class="cta" style="animation-delay:${k*.08}s"><h3>Expediente ${esc(e.ep)}</h3>
+  <span class="es ${est[0]}">${est[1]}</span>
+  <div class="rail">${P.map(p=>`<i class="${/hecho|no_aplica/.test(p.estado)?'on':''}"></i>`).join('')}</div><div class="rl"><span>Documentos</span><span>${lis} de ${P.filter(p=>p.estado!=='no_aplica').length} pasos</span><span>Acta de inicio</span></div>
+  <ul class="pas">${P.map(p=>`<li class="${cls(p)}"><span class="bo">${ico(p)}</span><div><b>${esc(p.t)}</b>${p.fecha?`<small>${esc(p.fecha)}</small>`:p.estado==='no_aplica'?'<small>No aplica: no hubo observaciones</small>':p.actual?'<small>Aquí va tu contrato</small>':''}${p.detalle&&p.estado==='devuelto'?`<div class="mot">↩️ <b>Qué corregir:</b> ${esc(p.detalle)}<br><small>Carga de nuevo los documentos corregidos para seguir el trámite.</small></div>`:''}</div></li>`).join('')}</ul></div>`}).join('')}
 function preguntaRapida(q){show('ask');setTimeout(()=>ask(q),350)}
 function letra(){const z=[1,1.12,1.25],i=(z.indexOf(+(localStorage.lexZoom||1))+1)%z.length;localStorage.lexZoom=z[i];document.body.style.zoom=z[i];toast(['Letra normal','Letra grande','Letra muy grande'][i])}
 if(localStorage.lexZoom)document.body.style.zoom=localStorage.lexZoom;

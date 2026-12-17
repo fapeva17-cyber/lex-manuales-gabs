@@ -8,6 +8,7 @@
  *   TOKEN  (obligatoria)  la misma clave que se pone en el Worker como PUENTE_TOKEN
  */
 var BASE_ID = '11lVhzUMbbjvkw6rPqDFY53mY0i64V9FLzwhQ6CbG2uQ';      // SISPSEC - Base de contratos
+var CPS_ID = '1Va0F54wwVjKa6T3WIXHczghOs4348R0IH5YOL3263kI';       // SISPSEC Integral - CONTRATOS CPS (EXPEDIENTES e HISTORIAL)
 var REGISTRO_ID = '1XO2WI2xhaGIcAUJNTHF5P1wmRjEyl-A_xQV0LQIa4D8';  // SISPSEC - Registro OJC (comunicaciones y cuentas)
 var MAX_POR_CEDULA_HORA = 10;
 var MAX_POR_MINUTO = 60;
@@ -32,7 +33,9 @@ function doGet(e) {
   if (cedula.length < 5 || cedula.length > 12) return json_({ ok: false, error: 'cedula' });
   if (!dentroDelLimite_(cedula)) return json_({ ok: false, error: 'limite' });
   try {
-    return json_(consultar_(cedula));
+    var r = consultar_(cedula);
+    r.expedientes = consultarContratos_(cedula);
+    return json_(r);
   } catch (err) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: 'hoja' });
@@ -85,6 +88,90 @@ function consultar_(cedula) {
   };
 }
 
+/* =====================================================================
+ * "¿Dónde va mi contrato?" (prestación de servicios)
+ * Pasos definidos por la Oficina Jurídica. Cada evento de HISTORIAL enciende un paso.
+ * Para registrar un paso nuevo basta con escribir en HISTORIAL (FECHA, EP, QUIEN, EVENTO, DETALLE)
+ * uno de los códigos de EVENTO de abajo.
+ * ===================================================================== */
+var PASOS_CPS = [
+  { n: 1, t: 'Documentos cargados' },
+  { n: 2, t: 'Radicado en la Oficina Jurídica' },
+  { n: 3, t: 'Asignado al funcionario o contratista que lo revisa' },
+  { n: 4, t: 'Revisión de documentos' },             // devuelto para correcciones | no presenta observaciones
+  { n: 5, t: 'Ingresó nuevamente con las correcciones' },
+  { n: 6, t: 'Aceptadas las correcciones' },
+  { n: 7, t: 'Minuta generada' },
+  { n: 8, t: 'Enviado para firma' },
+  { n: 9, t: 'Firmado por el Despacho' },
+  { n: 10, t: 'Pasa a firmar el contratista' },
+  { n: 11, t: 'Enviado para registro presupuestal' },
+  { n: 12, t: 'Retornó del área de Presupuesto' },
+  { n: 13, t: 'Afiliación a la ARL' },
+  { n: 14, t: 'Listo para suscribir el acta de inicio' }
+];
+var EVENTOS_CPS = {
+  APERTURA: 1, CARGA: 1, DOCUMENTOS_CARGADOS: 1,
+  ENVIO: 2, RECIBIDO_FISICO: 2, RADICADO: 2,
+  ASIGNADO: 3,
+  DEVUELTO: 'DEV', SIN_OBSERVACIONES: 'OK', NO_PRESENTA_OBSERVACIONES: 'OK',
+  REINGRESO: 5, INGRESO_NUEVAMENTE: 5,
+  CORRECCIONES_ACEPTADAS: 6,
+  MINUTA: 7, MINUTA_GENERADA: 7,
+  ENVIADO_FIRMA: 8, ENVIADO_PARA_FIRMA: 8,
+  FIRMADO_DESPACHO: 9,
+  PASAR_A_FIRMAR: 10, FIRMA_CONTRATISTA: 10,
+  ENVIADO_RP: 11, ENVIADO_REGISTRO_PRESUPUESTAL: 11,
+  RETORNO_PRESUPUESTO: 12, RP_EXPEDIDO: 12,
+  ARL: 13, AFILIACION_ARL: 13,
+  LISTO_ACTA_INICIO: 14, ACTA_INICIO: 14
+};
+
+function consultarContratos_(cedula) {
+  var libro = SpreadsheetApp.openById(CPS_ID);
+  var exps = filas_(libro.getSheetByName('EXPEDIENTES')).filter(function (e) { return soloDoc_(e.CEDULA) === cedula; });
+  if (!exps.length) return [];
+  var porEp = {}; exps.forEach(function (e) { porEp[e.EP] = []; });
+  filas_(libro.getSheetByName('HISTORIAL')).forEach(function (h) {
+    if (porEp[h.EP]) porEp[h.EP].push({ d: aFecha_(h.FECHA), ev: String(h.EVENTO || '').trim().toUpperCase().replace(/\s+/g, '_'), det: h.DETALLE });
+  });
+  return exps.map(function (e) {
+    var hist = porEp[e.EP].filter(function (h) { return h.d; }).sort(function (a, b) { return a.d - b.d; });
+    return { ep: String(e.EP).replace(/-1900$/, ''), creado: fecha_(e.CREADO), pasos: calcularPasos_(hist) };
+  }).sort(function (a, b) { return String(b.ep).localeCompare(String(a.ep)); });
+}
+
+function calcularPasos_(hist) {
+  var est = {}; PASOS_CPS.forEach(function (p) { est[p.n] = { n: p.n, t: p.t, estado: 'pendiente', fecha: '' }; });
+  var devuelto = false, maxN = 0;
+  hist.forEach(function (h) {
+    var k = EVENTOS_CPS[h.ev];
+    if (k === undefined) return;
+    var f = fecha_(h.d);
+    if (k === 'DEV') {
+      devuelto = true;
+      est[4] = { n: 4, t: 'Devuelto para correcciones', estado: 'devuelto', fecha: f, detalle: h.det ? String(h.det).slice(0, 300) : '' };
+      est[5].estado = est[6].estado = 'pendiente'; est[5].fecha = est[6].fecha = '';
+      maxN = Math.max(maxN, 4); return;
+    }
+    if (k === 'OK') { est[4] = { n: 4, t: 'No presenta observaciones', estado: 'hecho', fecha: f }; maxN = Math.max(maxN, 4); return; }
+    if (devuelto && k <= 2 && maxN >= 4) k = 5;          // volvió a cargar o radicar después de la devolución
+    if (k <= maxN && est[k].estado === 'hecho' && k !== 5) { est[k].fecha = f; return; }
+    est[k].estado = 'hecho'; est[k].fecha = f; maxN = Math.max(maxN, k);
+  });
+  // Si no hubo devolución y ya pasó de la revisión, los pasos 5 y 6 no aplican.
+  if (!devuelto && maxN > 4) {
+    if (est[4].estado === 'pendiente') { est[4].estado = 'hecho'; est[4].t = 'No presenta observaciones'; }
+    est[5].estado = est[6].estado = 'no_aplica';
+  }
+  if (devuelto && maxN >= 7) { if (est[4].estado === 'devuelto') est[4].estado = 'hecho_dev'; [5, 6].forEach(function (n) { if (est[n].estado === 'pendiente') est[n].estado = 'hecho'; }); }
+  // Pasos anteriores al último alcanzado se dan por cumplidos aunque no tengan registro.
+  PASOS_CPS.forEach(function (p) { if (p.n < maxN && est[p.n].estado === 'pendiente') est[p.n].estado = 'hecho'; });
+  var actual = PASOS_CPS.filter(function (p) { return est[p.n].estado === 'pendiente' || est[p.n].estado === 'devuelto'; })[0];
+  if (actual) est[actual.n].actual = true;
+  return PASOS_CPS.map(function (p) { return est[p.n]; });
+}
+
 /* ---------- utilidades ---------- */
 function filas_(hoja) {
   var v = hoja.getDataRange().getValues(), cab = v.shift();
@@ -125,4 +212,5 @@ function dentroDelLimite_(cedula) {
 /* Prueba desde el editor: cambia la cédula por una real de la Base de contratos. */
 function probarPuente() {
   console.log(JSON.stringify(consultar_('12345678'), null, 2));
+  console.log(JSON.stringify(consultarContratos_('12345678'), null, 2));
 }
