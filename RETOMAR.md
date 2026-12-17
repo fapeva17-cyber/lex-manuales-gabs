@@ -77,3 +77,11 @@
 
 ## Cómo pedirlo al retomar
 "Retomemos la app Lex: lee RETOMAR.md en el repositorio lex-manuales-gabs (o en la carpeta App_Manuales_Lex de Drive)".
+
+## Calcular plazos (17/12/2026) — HECHO
+Módulo «⏱️ Calcular plazos» en Lex (plazos.js), solo plazos, nada de supervisión. Motor tomado de SISPSEC Plazos
+(sin tocar SISPSEC): plazo en días calendario o hábiles, prórrogas, suspensiones, plazo de liquidación opcional,
+días entre fechas, festivos por año, PDF (lib/jspdf, se carga solo al pulsarlo) y archivo de calendario (.ics).
+Festivos: se calculan por regla (Ley 51 de 1983 + Semana Santa), no hay que actualizarlos cada año.
+Días no hábiles de la Alcaldía (día cívico, cierre): agregarlos en no_habiles.json → {"fecha":"AAAA-MM-DD","motivo":"..."}.
+Cada persona puede agregar los suyos (quedan solo en su celular).

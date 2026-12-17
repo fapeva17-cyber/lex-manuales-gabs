@@ -1,0 +1,5 @@
+{
+  "nota": "Días no hábiles adicionales de la Alcaldía de Inírida (día cívico, cierre del despacho, etc.). Los festivos de Colombia NO van aquí: la app los calcula sola. Formato: {\"fecha\": \"AAAA-MM-DD\", \"motivo\": \"Decreto ... día cívico\"}",
+  "actualizado": "2026-12-17",
+  "dias": []
+}
