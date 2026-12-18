@@ -9,7 +9,8 @@
  *   MODELO             (opcional)  por defecto claude-opus-5-5
  *   ESFUERZO, ESFUERZO_ASESOR (opcional)  low | medium | high
  *   MENOR_CUANTIA, CUANTIA_ACTO (asesor)  valor de la menor cuantía y acto que la fija
- *   LIMITE_DIA         (opcional)  máximo de consultas al día. Necesita un KV enlazado como LEX_KV. Por defecto 300
+ *   LEX_KV             (enlace KV, opcional)  guarda el contador anónimo de uso (/contar y /estadisticas)
+ *   LIMITE_DIA         (opcional)  máximo de consultas a la IA al día. Solo se aplica si existe esta variable y el KV LEX_KV
  *   PUENTE_URL         ("¿Dónde va mi cuenta?")  dirección /exec del puente de Apps Script (puente/Puente.gs)
  *   PUENTE_TOKEN       (secreto)  la misma clave TOKEN del puente
  */
@@ -171,12 +172,53 @@ function protegerDatos_(s) {
 
 /* Límite diario: solo si hay un KV enlazado como LEX_KV. Sin KV, controla el gasto con el tope de la Consola de Anthropic. */
 async function dentroDelLimite_(env) {
-  if (!env.LEX_KV) return true;
+  if (!env.LEX_KV || !env.LIMITE_DIA) return true;
   const hoy = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);   // hora de Colombia
   const n = +(await env.LEX_KV.get('c_' + hoy) || 0);
   if (n >= +(env.LIMITE_DIA || 300)) return false;
   await env.LEX_KV.put('c_' + hoy, String(n + 1), { expirationTtl: 172800 });
   return true;
+}
+
+/* Contador anónimo de uso. No guarda nombres, cédulas, IP ni nada que identifique a alguien:
+   solo cuántas veces pasó algo por día. Cada número vive en la "metadata" de su clave, así las
+   estadísticas se leen con una sola lista. Si el KV falla o no existe, la app no se entera. */
+var CONTAR = {
+  abrir: ['android', 'iphone', 'computador', 'otro'],
+  modo: ['app', 'navegador'],
+  instalar: ['android', 'iphone', 'computador', 'otro'],
+  seccion: ['preguntar', 'asesor', 'contrato', 'plazos', 'formatos', 'manuales', 'escribenos']
+};
+function hoyCol_() { return new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); }
+async function contar_(datos, env) {
+  if (!env.LEX_KV || !datos || typeof datos !== 'object') return { ok: false };
+  var hechos = [].concat(datos.e || []).slice(0, 4), hoy = hoyCol_(), n = 0;
+  for (var i = 0; i < hechos.length; i++) {
+    var t = String(hechos[i] && hechos[i][0] || ''), v = String(hechos[i] && hechos[i][1] || '');
+    if (!CONTAR[t] || CONTAR[t].indexOf(v) < 0) continue;
+    var clave = 'u|' + hoy + '|' + t + '|' + v;
+    try {
+      var r = await env.LEX_KV.getWithMetadata(clave);
+      var c = (r && r.metadata && +r.metadata.n) || 0;
+      await env.LEX_KV.put(clave, '', { metadata: { n: c + 1 }, expirationTtl: 400 * 86400 });
+      n++;
+    } catch (e) { /* límite del plan gratuito u otro error: se ignora */ }
+  }
+  return { ok: true, n: n };
+}
+async function estadisticas_(env) {
+  if (!env.LEX_KV) return { ok: false, error: 'sin_kv' };
+  var dias = {}, cursor;
+  do {
+    var r = await env.LEX_KV.list({ prefix: 'u|', cursor: cursor });
+    r.keys.forEach(function (k) {
+      var p = k.name.split('|'), n = (k.metadata && +k.metadata.n) || 0;
+      var d = dias[p[1]] = dias[p[1]] || {};
+      d[p[2] + '.' + p[3]] = n;
+    });
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return { ok: true, hoy: hoyCol_(), dias: dias };
 }
 
 var CATEGORIAS_ASESOR = ['PAA y Banco de proyectos', 'Estudios previos', 'Listas de chequeo', 'Actos de seleccion', 'Minutas'];
@@ -310,12 +352,14 @@ export default {
     const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, cors) });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const ruta = new URL(req.url).pathname.replace(/\/+$/, '');
-    if (req.method === 'GET' && ruta === '') return json({ ok: true, lex: 'en línea', llave: !!env.ANTHROPIC_API_KEY });
+    if (req.method === 'GET' && ruta === '') return json({ ok: true, lex: 'en línea', llave: !!env.ANTHROPIC_API_KEY, contador: !!env.LEX_KV });
+    if (req.method === 'GET' && ruta === '/estadisticas') return json(await estadisticas_(env));
     if (req.method !== 'POST') return json({ ok: false, error: 'metodo' }, 405);
     if (!permitido) return json({ ok: false, error: 'origen' }, 403);
     let datos;
     try { datos = JSON.parse((await req.text()).slice(0, 5000)); } catch (e) { return json({ ok: false, error: 'vacia' }, 400); }
     if (ruta === '/cuenta') return json(await consultarCuenta(datos, env, req));
+    if (ruta === '/contar') return json(await contar_(datos, env));
     try {
       const kb = await cargarConocimiento_(env);
       if (ruta === '/preguntar') return json(await preguntarLex(datos, env, kb));

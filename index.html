@@ -493,7 +493,7 @@ function poke(el){mood(el,Math.random()<.5?'happy':'wave');const b=el.parentElem
 /* ---------- navegación ---------- */
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(v==='step')drawStep();if(v==='list')drawList();if(v==='flow')drawFlow();if(v==='forms')drawForms('');if(v==='plazos'&&window.PLZ)PLZ.abrir();if(v==='ask'&&!$('#chat').children.length)sugs();}
+ if(v==='step')drawStep();if(v==='list')drawList();if(v==='flow')drawFlow();if(v==='forms')drawForms('');if(v==='plazos'&&window.PLZ)PLZ.abrir();if(v==='ask'&&!$('#chat').children.length)sugs();lexUso(v);}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 /* ---------- apertura ---------- */
 setTimeout(()=>{$('#splash').classList.add('out');setTimeout(()=>{mood($('#owlHome'),'wave');type($('#bHome'),TIPS[0])},400)},4100);
@@ -551,6 +551,13 @@ let fstage='Todos',STAGES=['Todos','Inicio','Ejecución','Pagos','Novedades','Ci
 const CORTO={'PAA y Banco de proyectos':'PAA','Estudios previos':'Estudios previos','Listas de chequeo':'Listas de chequeo','Actos de seleccion':'Selección','Minutas':'Minutas','Ejecucion supervision y liquidacion':'Ejecución y liquidación'};
 /* ---- Conexión: Apps Script (google.script.run) o GitHub Pages + Worker de Cloudflare ---- */
 const LEX_API='https://lex-gabs.fapeva17.workers.dev';   // dirección del Worker de Cloudflare, p. ej. https://lex-gabs.tucuenta.workers.dev
+/* Contador anónimo: cuántas veces se abre, se instala y se usa cada sección, por día.
+   No envía nombres, cédulas ni nada que identifique a la persona. Cada aparato cuenta una vez por día. */
+const lexAparato=()=>{const u=navigator.userAgent;return /iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/android/i.test(u)?'android':/windows|macintosh|linux|cros/i.test(u)?'computador':'otro'};
+function lexEnvia(e){if(!/github\.io$/.test(location.hostname)||!e.length)return;try{fetch(LEX_API.replace(/\/$/,'')+'/contar',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({e}),keepalive:true}).catch(()=>{})}catch(_){}}
+function lexHoy(){const h=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);let c;try{c=JSON.parse(localStorage.lexCnt||'{}')}catch(_){c={}}if(c.d!==h)c={d:h,s:[]};return c}
+function lexUso(v){const sec={ask:'preguntar',asesor:'asesor',cuenta:'contrato',plazos:'plazos',forms:'formatos',list:'manuales',step:'manuales',flow:'manuales',send:'escribenos'}[v];if(!sec)return;const c=lexHoy();if(c.s.includes(sec))return;c.s.push(sec);localStorage.lexCnt=JSON.stringify(c);lexEnvia([['seccion',sec]])}
+addEventListener('load',()=>setTimeout(()=>{const c=lexHoy();if(c.a)return;c.a=1;localStorage.lexCnt=JSON.stringify(c);const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;lexEnvia([['abrir',lexAparato()],['modo',app?'app':'navegador']])},1500));
 if(!(typeof google!=='undefined'&&google.script&&google.script.run)){
  function R(){}
  R.prototype.withSuccessHandler=function(f){this.s=f;return this};
@@ -620,7 +627,7 @@ function letra(){const z=[1,1.12,1.25],i=(z.indexOf(+(localStorage.lexZoom||1))+
 if(localStorage.lexZoom)document.body.style.zoom=localStorage.lexZoom;
 let pideInstalar=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pideInstalar=e});
-window.addEventListener('appinstalled',()=>{toast('✅ ¡Lex quedó instalado!');const b=$('#bInst');if(b)b.style.display='none'});
+window.addEventListener('appinstalled',()=>{lexEnvia([['instalar',lexAparato()]]);toast('✅ ¡Lex quedó instalado!');const b=$('#bInst');if(b)b.style.display='none'});
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(instalada())addEventListener('DOMContentLoaded',()=>{const b=$('#bInst');if(b)b.style.display='none'});
 function hoja(html){let h=$('#hoja');if(!h){h=document.createElement('div');h.id='hoja';h.onclick=e=>{if(e.target===h)h.classList.remove('on')};document.body.appendChild(h)}

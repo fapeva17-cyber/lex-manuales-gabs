@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lex · Uso de la app</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0F4761">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F3F6F9;color:#1B2733}
+header{background:#0F4761;color:#fff;padding:18px 20px}header h1{margin:0;font-size:1.35rem}header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.k{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px #0001}.k small{color:#5B6675;font-size:.82rem}.k b{display:block;font-size:2rem;margin-top:2px;color:#0F4761}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 3px #0001}.card h2{margin:0 0 12px;font-size:1.02rem}
+.bars{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid #D5DDE5}
+.bars div{flex:1;background:#2E7DAF;border-radius:4px 4px 0 0;min-height:2px;position:relative}.bars div:hover{background:#0F4761}
+.bars div span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.7rem;color:#5B6675}
+.ejes{display:flex;justify-content:space-between;font-size:.75rem;color:#5B6675;margin-top:4px}
+.fila{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px;margin:7px 0;font-size:.92rem}
+.fila i{display:block;height:12px;background:#2E7DAF;border-radius:6px}.fila em{font-style:normal;text-align:right;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.dos{grid-template-columns:1fr}}
+.nota{color:#5B6675;font-size:.82rem;line-height:1.45;margin-top:14px}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #C9D3DD;background:#fff}
+#msg{padding:30px;text-align:center;color:#5B6675}
+</style>
+</head>
+<body>
+<header><h1>🦉 Lex · Uso de la app</h1><p>Números anónimos: no se guarda quién usa la app, solo cuántas veces.</p></header>
+<main>
+<div style="display:flex;justify-content:flex-end"><label>Periodo: <select id="per" onchange="pinta()"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="400">Todo</option></select></label></div>
+<div id="msg">Cargando…</div>
+<div id="todo" hidden>
+ <div class="kpis" style="margin-top:12px">
+  <div class="k"><small>Aparatos que abrieron Lex hoy</small><b id="kHoy">0</b></div>
+  <div class="k"><small>Visitas en el periodo (1 por aparato al día)</small><b id="kPer">0</b></div>
+  <div class="k"><small>Instalaciones en el periodo</small><b id="kIns">0</b></div>
+  <div class="k"><small>Abren como app instalada</small><b id="kApp">0%</b></div>
+ </div>
+ <div class="card"><h2>Aparatos que abrieron Lex, por día</h2><div class="bars" id="bars"></div><div class="ejes"><span id="e1"></span><span id="e2"></span></div></div>
+ <div class="dos">
+  <div class="card"><h2>Secciones más usadas</h2><div id="secs"></div></div>
+  <div class="card"><h2>Desde qué aparato</h2><div id="apar"></div><h2 style="margin-top:18px">Instalaciones</h2><div id="inst"></div></div>
+ </div>
+ <p class="nota">Cada celular o computador cuenta <b>una vez por día</b> al abrir la app y una vez por día en cada sección que visita. Las instalaciones solo se pueden contar en Chrome y Edge (Android y computador); en iPhone no hay forma de saberlo, pero sí se ve cuántos la abren como app instalada. Si alguien bloquea el envío o no tiene internet, no se cuenta. Los datos se guardan 400 días.</p>
+</div>
+</main>
+<script>
+const API='https://lex-gabs.fapeva17.workers.dev/estadisticas';
+const NOM={preguntar:'Preguntar a Lex',asesor:'¿Qué voy a contratar?',contrato:'¿Dónde va mi contrato?',plazos:'Calcular plazos',formatos:'Formatos',manuales:'Manuales',escribenos:'Escríbenos',android:'Android',iphone:'iPhone',computador:'Computador',otro:'Otro'};
+let D=null;
+const fdia=s=>{const[a,m,d]=s.split('-');return d+'/'+m};
+function dias(n,hoy){const r=[],t=new Date(hoy+'T12:00:00Z');for(let i=n-1;i>=0;i--)r.push(new Date(t-i*864e5).toISOString().slice(0,10));return r}
+function suma(lista,pref){const o={};lista.forEach(d=>Object.entries(D.dias[d]||{}).forEach(([k,v])=>{if(k.startsWith(pref+'.')){const x=k.slice(pref.length+1);o[x]=(o[x]||0)+v}}));return o}
+const tot=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function filas(el,o){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));document.getElementById(el).innerHTML=e.length?e.map(([k,v])=>`<div class="fila"><span>${NOM[k]||k}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><em>${v}</em></div>`).join(''):'<p class="nota">Todavía sin datos.</p>'}
+function pinta(){if(!D)return;const n=+per.value,ls=dias(Math.min(n,400),D.hoy);
+ const ab=suma(ls,'abrir'),md=suma(ls,'modo');
+ kHoy.textContent=tot(Object.fromEntries(Object.entries(D.dias[D.hoy]||{}).filter(([k])=>k.startsWith('abrir.'))));
+ kPer.textContent=tot(ab);kIns.textContent=tot(suma(ls,'instalar'));
+ const tm=tot(md);kApp.textContent=tm?Math.round((md.app||0)/tm*100)+'%':'—';
+ const bl=dias(Math.min(n,90),D.hoy),vals=bl.map(d=>tot(Object.fromEntries(Object.entries(D.dias[d]||{}).filter(([k])=>k.startsWith('abrir.'))))),mx=Math.max(1,...vals);
+ bars.innerHTML=vals.map((v,i)=>`<div style="height:${v/mx*100}%" title="${fdia(bl[i])}: ${v}">${bl.length<=31&&v?`<span>${v}</span>`:''}</div>`).join('');
+ e1.textContent=fdia(bl[0]);e2.textContent=fdia(bl[bl.length-1]);
+ filas('secs',suma(ls,'seccion'));filas('apar',ab);filas('inst',suma(ls,'instalar'))}
+fetch(API).then(r=>r.json()).then(r=>{if(!r.ok){msg.textContent=r.error==='sin_kv'?'El contador todavía no está activado en Cloudflare (falta enlazar el KV LEX_KV).':'No se pudieron leer los datos.';return}D=r;msg.hidden=true;todo.hidden=false;pinta()}).catch(()=>{msg.textContent='Sin conexión con el servidor de Lex. Intenta más tarde.'});
+</script>
+</body>
+</html>

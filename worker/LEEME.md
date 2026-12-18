@@ -13,5 +13,8 @@ Hace lo mismo que hacía Code.gs en Apps Script: recibe la pregunta, busca en lo
 5. Abre la dirección del Worker (`https://lex-gabs.<tu-cuenta>.workers.dev`). Debe decir `"lex":"en línea","llave":true`.
 6. La dirección del Worker (`https://lex-gabs.fapeva17.workers.dev`) ya está puesta en `LEX_API` de `index.html`.
 
+## Contador anónimo de uso
+Crea un KV (**Storage & Databases > Workers KV**, nombre `lex-contador`) y enlázalo al Worker en **Settings > Bindings** con el nombre `LEX_KV`. La app envía cuántas veces se abre, se instala y se usa cada sección (sin datos personales) y la página `estadisticas.html` muestra los números.
+
 ## Opcional: límite diario
-Crea un KV (**Storage & Databases > KV**), enlázalo al Worker con el nombre `LEX_KV` y pon `LIMITE_DIA` (por ejemplo 300). Sin KV no hay límite diario: controla el gasto con el tope mensual de platform.claude.com.
+Con el KV `LEX_KV` enlazado, pon la variable `LIMITE_DIA` (por ejemplo 300). Sin KV no hay límite diario: controla el gasto con el tope mensual de platform.claude.com.

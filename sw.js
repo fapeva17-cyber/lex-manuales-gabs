@@ -1,5 +1,5 @@
 /* Lex · funciona sin internet (menos la IA). Primero busca la versión nueva en internet; si no hay conexión, usa la guardada. */
-const VERSION = 'lex-1.3.2';
+const VERSION = 'lex-1.3.3';
 const APP = ['./', './index.html', './manifest.webmanifest', './conocimiento_lex.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/qr.png', './plazos.js', './no_habiles.json'];
 
