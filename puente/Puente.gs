@@ -47,6 +47,7 @@ function doGet(e) {
 /* Registro de usuarios de Lex. Lo llama SOLO el Worker (con el TOKEN), por POST.
    accion 'registro': agrega una fila a la hoja de usuarios.
    accion 'bloqueados': devuelve los ID marcados BLOQUEADO en la columna ESTADO.
+   accion 'lista': fecha, nombre, correo, celular, tipo, dependencia y estado, para el panel de uso (el Worker exige la clave CLAVE_ADMIN).
    accion 'resumen': solo números (por tipo, dependencia, día y estado), sin nombres ni correos. */
 function doPost(e) {
   var d = {};
@@ -57,6 +58,15 @@ function doPost(e) {
   if (d.accion === 'bloqueados') {
     var v = hoja.getDataRange().getValues(), h = v[0], iId = h.indexOf('ID'), iEs = h.indexOf('ESTADO');
     return json_({ ok: true, ids: v.slice(1).filter(function (r) { return String(r[iEs]).toUpperCase() === 'BLOQUEADO'; }).map(function (r) { return String(r[iId]); }) });
+  }
+  if (d.accion === 'lista') {
+    var L = hoja.getDataRange().getValues(), e0 = L[0], j = function (n) { return e0.indexOf(n); };
+    return json_({ ok: true, filas: L.slice(1).filter(function (r) { return r[j('FECHA')]; }).map(function (r) {
+      var f = r[j('FECHA')];
+      var t = function (n) { return String(r[j(n)] == null ? '' : r[j(n)]).replace(/^'/, ''); };
+      return [f && f.getTime ? Utilities.formatDate(f, 'America/Bogota', 'yyyy-MM-dd HH:mm') : String(f), t('NOMBRE'), t('CORREO'), t('CELULAR'),
+        t('TIPO'), t('DEPENDENCIA'), t('ESTADO') || 'ACTIVO'];
+    }).reverse() });
   }
   if (d.accion === 'resumen') {
     var w = hoja.getDataRange().getValues(), c = w[0], iF = c.indexOf('FECHA'), iT = c.indexOf('TIPO'), iD = c.indexOf('DEPENDENCIA'), iE = c.indexOf('ESTADO');

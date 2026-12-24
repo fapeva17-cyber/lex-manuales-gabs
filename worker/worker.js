@@ -9,11 +9,12 @@
  *   MODELO             (opcional)  por defecto claude-opus-5-5
  *   ESFUERZO, ESFUERZO_ASESOR (opcional)  low | medium | high
  *   MENOR_CUANTIA, CUANTIA_ACTO (asesor)  valor de la menor cuantía y acto que la fija
- *   LEX_KV             (enlace KV, opcional)  guarda el contador anónimo de uso (/contar y /estadisticas)
+ *   LEX_KV             (enlace KV, opcional)  guarda el contador anónimo de uso (/contar y /panel)
  *   EXIGIR_REGISTRO    (opcional)  'si' para que la IA y la consulta del contrato solo respondan a usuarios registrados
  *   LIMITE_DIA         (opcional)  máximo de consultas a la IA al día. Solo se aplica si existe esta variable y el KV LEX_KV
  *   PUENTE_URL         ("¿Dónde va mi cuenta?")  dirección /exec del puente de Apps Script (puente/Puente.gs)
  *   PUENTE_TOKEN       (secreto)  la misma clave TOKEN del puente
+ *   CLAVE_ADMIN        (secreto)  clave para abrir estadisticas.html (uso de la app y registrados). Sin ella el panel no abre
  */
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const KB_POR_DEFECTO = 'https://fapeva17-cyber.github.io/lex-manuales-gabs/conocimiento_lex.json';
@@ -221,6 +222,33 @@ async function estadisticas_(env) {
   } while (cursor);
   return { ok: true, hoy: hoyCol_(), dias: dias, registrados: await resumenRegistro_(env) };
 }
+/* Panel de uso (estadisticas.html): TODO exige la clave CLAVE_ADMIN (números y nombres).
+   Tras 5 claves equivocadas en una hora desde la misma conexión, bloquea esa hora. Los nombres no se guardan en el KV. */
+async function claveMala_(d, env, req) {
+  if (!env.CLAVE_ADMIN) return 'sin_clave';
+  var ip = req.headers.get('CF-Connecting-IP') || '', h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('adm' + ip + hoyCol_())));
+  var k = 'adm|' + Array.from(h.slice(0, 8)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '|' + new Date().getUTCHours();
+  var fallos = env.LEX_KV ? +(await env.LEX_KV.get(k) || 0) : 0;
+  if (fallos >= 5) return 'limite';
+  var dig = async function (x) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(x || ''))))).join(','); };
+  if ((await dig(d.clave)) === (await dig(env.CLAVE_ADMIN))) return null;
+  if (env.LEX_KV) await env.LEX_KV.put(k, String(fallos + 1), { expirationTtl: 3700 });
+  return 'clave';
+}
+async function panel_(d, env, req) {
+  var mal = await claveMala_(d, env, req);
+  if (mal) return { ok: false, error: mal };
+  var o = await estadisticas_(env);
+  if (!o.ok) return o;
+  o.filas = null;
+  if (env.PUENTE_URL && env.PUENTE_TOKEN) {
+    try {
+      var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'lista' }) });
+      var l = await r.json(); if (l.ok) o.filas = l.filas;
+    } catch (e) {}
+  }
+  return o;
+}
 /* Cuántos se han registrado (solo números, sin datos personales). Se guarda 10 minutos. */
 async function resumenRegistro_(env) {
   if (!env.PUENTE_URL || !env.PUENTE_TOKEN) return null;
@@ -417,13 +445,13 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const ruta = new URL(req.url).pathname.replace(/\/+$/, '');
     if (req.method === 'GET' && ruta === '') return json({ ok: true, lex: 'en línea', llave: !!env.ANTHROPIC_API_KEY, contador: !!env.LEX_KV });
-    if (req.method === 'GET' && ruta === '/estadisticas') return json(await estadisticas_(env));
     if (req.method !== 'POST') return json({ ok: false, error: 'metodo' }, 405);
     if (!permitido) return json({ ok: false, error: 'origen' }, 403);
     let datos;
     try { datos = JSON.parse((await req.text()).slice(0, 5000)); } catch (e) { return json({ ok: false, error: 'vacia' }, 400); }
     if (ruta === '/registro') return json(await registrar_(datos, env, req));
     if (ruta === '/contar') return json(await contar_(datos, env));
+    if (ruta === '/panel') return json(await panel_(datos, env, req));
     if (!(await usuarioValido_(req, env))) return json({ ok: false, error: 'registro' }, 401);
     if (ruta === '/cuenta') return json(await consultarCuenta(datos, env, req));
     try {
