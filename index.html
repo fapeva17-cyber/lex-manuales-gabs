@@ -125,6 +125,22 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 .note{margin:6px 16px;background:#FFF6E0;border-radius:14px;padding:8px 12px;font-size:12px;color:#6B4E00}
 /* --------- flujo --------- */
 .flow{position:relative;margin:0 12px}
+#fxList{padding:4px 14px 18px}.fxc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-radius:18px;padding:12px 14px;margin:8px 0;box-shadow:0 4px 14px #0F476114;font:inherit;cursor:pointer;color:var(--ink)}
+.fxc .fxi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;color:#fff}.fxc b{display:block;font-size:14.5px;line-height:1.25}.fxc small{color:var(--mut);font-size:12.5px}
+.fxtop{padding:6px 16px 4px}.fxtop h3{margin:2px 0 4px;color:var(--navy);font-size:18px;line-height:1.25}.fxtop p{margin:4px 0;font-size:13.5px;color:#34404D;line-height:1.4}
+.fxlinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.fxlinks button{border:0;border-radius:12px;padding:8px 11px;font:700 13px inherit;font-family:inherit;background:#EEF3F7;color:var(--navy);cursor:pointer}
+.fxfil{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 4px;scrollbar-width:none}.fxfil button{flex:none;border:1.5px solid #D5DFE8;background:#fff;border-radius:999px;padding:6px 12px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--ink);white-space:nowrap}.fxfil button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fxsec{margin:14px 16px 2px;font:800 12px inherit;font-family:inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.fxs{position:relative;margin:0 14px 0 16px;padding:0 0 12px 40px}.fxs:before{content:"";position:absolute;left:15px;top:30px;bottom:0;border-left:3px solid #D5DFE8}.fxs:last-child:before{display:none}
+.fxs .fxn{position:absolute;left:0;top:4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px inherit;font-family:inherit}.fxs.dec .fxn{border-radius:8px;transform:rotate(45deg);width:28px;height:28px;left:2px;top:6px}.fxs.dec .fxn span{transform:rotate(-45deg)}
+.fxb{background:#fff;border-radius:16px;padding:11px 13px;box-shadow:0 3px 12px #0F476112;border-left:5px solid #ccc}.fxs.dec .fxb{background:#FFFBEF}.fxs.hl .fxb{outline:3px solid var(--yel)}
+.fxb h4{margin:0 0 4px;font-size:14.5px;line-height:1.3}.fxq{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}.fxq span{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}
+.fxb p{margin:4px 0;font-size:13.5px;line-height:1.45;color:#2B3540}.fxb .fxm{font-size:12.5px;color:var(--mut)}.fxb details{margin-top:5px;font-size:12.5px;color:#34404D}.fxb summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.fxsn{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.fxsn button{border:0;border-radius:12px;padding:7px 11px;font:700 13px inherit;font-family:inherit;cursor:pointer}.fxsn .si{background:#DDF4E7;color:#17663F}.fxsn .no{background:#FCE4E2;color:#9B1C1C}
+.fxsalta{font-size:12.5px;color:var(--mut);margin:4px 0 0 2px}
+#fxImg{position:fixed;inset:0;z-index:98;background:#0B1B26;display:none;flex-direction:column}#fxImg.on{display:flex}#fxImg .fxih{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff}#fxImg .fxih b{flex:1;font-size:14px}
+#fxImg .fxih button,#fxImg .fxih a{border:0;border-radius:10px;background:#ffffff22;color:#fff;font:700 15px inherit;font-family:inherit;padding:8px 12px;text-decoration:none;cursor:pointer}#fxImg .fxiw{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}#fxImg img{display:block;width:100%;max-width:none;transform-origin:0 0}
+#fxImg .fxie{color:#fff;padding:30px;text-align:center}
 .fsvg{width:100%;height:auto;display:block}
 .fsvg .path{stroke:#9DB0C3;stroke-width:4;fill:none;stroke-dasharray:8 8;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-16}}
@@ -417,10 +433,15 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 
  <!-- FLUJOS -->
  <section class="view" id="v-flow">
-  <div class="bar"><b>🔀 Flujograma: ruta de la cuenta</b><button class="pill" onclick="playFlow()">▶ Ver recorrido</button></div>
+  <div id="fxList"><div class="bar" style="padding:12px 2px 2px"><b>🔀 Flujogramas</b></div><p style="margin:2px 2px 6px;font-size:13.5px;color:var(--mut)">Elige un procedimiento y míralo paso a paso.</p><div id="fxCards"><p class="fxm">Cargando…</p></div></div>
+  <div id="fxCuenta" hidden>
+  <div class="bar"><button class="pill" onclick="fxVolver()">← Flujos</button><button class="pill" onclick="playFlow()">▶ Ver recorrido</button></div>
+  <div class="fxtop"><h3>💳 Ruta de la cuenta de pago</h3></div>
   <div class="flow"><svg class="fsvg" id="fsvg" viewBox="0 0 360 470"></svg></div>
   <div class="detail" id="fdet"><h4>👆 Toca una caja</h4>Te digo quién hace qué, en cuánto tiempo y con qué formato. O toca <b>▶ Ver recorrido</b> para ver cómo viaja la cuenta.</div>
-  <div class="note">Fuente: M-GABS-02, numeral 7.5. Los flujogramas de los procedimientos (PR-GABS) se integran igual: cajas que se tocan.</div>
+  <div class="note">Fuente: M-GABS-02, numeral 7.5.</div>
+  </div>
+  <div id="fxProc" hidden></div>
  </section>
 
  <!-- FORMATOS -->
@@ -522,7 +543,7 @@ function poke(el){mood(el,Math.random()<.5?'happy':'wave');const b=el.parentElem
 /* ---------- navegación ---------- */
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- if(v==='step')drawStep();if(v==='list')drawList();if(v==='flow')drawFlow();if(v==='forms')drawForms('');if(v==='plazos'&&window.PLZ)PLZ.abrir();if(v==='ask'&&!$('#chat').children.length)sugs();lexUso(v);}
+ if(v==='step')drawStep();if(v==='list')drawList();if(v==='flow'){drawFlow();fxLista()}if(v==='forms')drawForms('');if(v==='plazos'&&window.PLZ)PLZ.abrir();if(v==='ask'&&!$('#chat').children.length)sugs();lexUso(v);}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 /* ---------- apertura ---------- */
 setTimeout(()=>{$('#splash').classList.add('out');setTimeout(()=>{mood($('#owlHome'),'wave');type($('#bHome'),TIPS[0])},400)},4100);
@@ -539,7 +560,7 @@ function drawStep(){const s=STEPS[si];
  $('#stepBox').innerHTML=`<div class="big"><div class="ill">${s.i}</div><h3>${s.t}</h3><p>${s.s}</p></div>
   ${s.list?`<div class="row"><button class="btn y" onclick="show('list')">✅ Abrir mi lista de chequeo</button></div>`:''}
   ${s.form?`<div class="row"><button class="btn y" onclick="preview('${s.form}')">📄 Ver formato ${s.form}</button></div>`:''}
-  ${s.flow?`<div class="row"><button class="btn y" onclick="show('flow');setTimeout(playFlow,500)">🔀 Ver el recorrido</button></div>`:''}
+  ${s.flow?`<div class="row"><button class="btn y" onclick="show('flow');fxAbrir('cuenta');setTimeout(playFlow,500)">🔀 Ver el recorrido</button></div>`:''}
   <div class="row"><button class="btn g" onclick="abrirDoc('M-GABS-02')">📖 Ver lo que dice el manual</button></div>`;
  $('#nextBtn').textContent=si===STEPS.length-1?'🏆 Terminar':'Siguiente ➡️';
  mood($('#owlStep'),'happy',600);type($('#bStep'),s.o)}
@@ -563,6 +584,58 @@ const FN=[
  {e:'💰',t:'Tesorería',c:'#2BB673',d:'Paga y devuelve la cuenta a la Oficina Jurídica a más tardar el día hábil siguiente al pago.',f:''},
  {e:'🗄️',t:'Publicación y archivo',c:'#F08A00',d:'La Oficina Jurídica publica y archiva en el expediente dentro de los 3 días hábiles siguientes.',f:''}];
 const POS=[[180,30],[180,95],[180,160],[180,225],[180,290],[180,355],[180,420]];
+/* ===== Flujogramas de los procedimientos, paso a paso (datos en flujos.json) ===== */
+const FX_COL=['#0F4761','#1F8A5B','#C2410C','#7C3AED','#B45309','#0E7490','#BE185D','#4D7C0F'];
+let FX=null,FXP=null,FXF='';
+function fxCarga(){return FX?Promise.resolve(FX):fetch('flujos.json').then(r=>r.json()).then(d=>FX=d.procedimientos||[])}
+function fxVer(id){['fxList','fxCuenta','fxProc'].forEach(x=>$('#'+x).hidden=x!==id);$('#v-flow').scrollTop=0;window.scrollTo&&window.scrollTo(0,0)}
+function fxVolver(){fxVer('fxList')}
+function fxLista(){fxVer('fxList');
+ fxCarga().then(L=>{$('#fxCards').innerHTML=`<button class="fxc" onclick="fxAbrir('cuenta')"><span class="fxi" style="background:#F5B301">💳</span><span><b>Ruta de la cuenta de pago</b><small>M-GABS-02 · recorrido animado</small></span></button>`+
+  L.map((p,i)=>`<button class="fxc" onclick="fxAbrir('${esc(p.codigo)}')"><span class="fxi" style="background:${FX_COL[i%FX_COL.length]}">${esc(p.codigo.slice(-2))}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.codigo)} · ${p.pasos.filter(x=>x.tipo!=='fin').length} pasos</small></span></button>`).join('')})
+ .catch(()=>{$('#fxCards').innerHTML='<p class="fxm">No pude cargar los flujogramas. Revisa tu conexión e inténtalo de nuevo.</p>'})}
+function fxAbrir(c){if(c==='cuenta'){fxVer('fxCuenta');drawFlow();return}
+ fxCarga().then(L=>{FXP=L.find(p=>p.codigo===c);if(!FXP)return;FXF='';fxPinta();fxVer('fxProc')})}
+function fxColor(id){const i=FXP.carriles.findIndex(c=>c.id===id);return FX_COL[(i<0?0:i)%FX_COL.length]}
+function fxNombre(id){const c=FXP.carriles.find(c=>c.id===id);return c?fxCorto(c.nombre):id}
+function fxCorto(n){return n.replace(/^(Funcionario|Servidor)\(?e?s?\)? y\/o contratista\(?s?\)? (responsable\(s\) de la |de apoyo designados por el Jefe de la )?/,m=>/apoyo/.test(m)?'Apoyo de la ':'')
+ .replace(/^encargado\(?s?\)? de las publicaciones( en el SECOP I)?/i,'Publicaciones SECOP I').replace(/Oficina Jurídica y de Contratación/,'Oficina Jurídica').replace(/ \((incluye|servidor|Presupuesto|dependencia y)[^)]*\)/,'')
+ .replace(/^Secretario\(a\) de Despacho o Jefe de la dependencia (que presentó la necesidad|solicitante)$/,'Jefe de la dependencia solicitante').replace(/^Dependencia solicitante \(.*\)$/,'Dependencia solicitante')}
+function fxForm(c){const go=()=>FORMS.some(f=>f[1]===c);if(go())return preview(c);cargarCatalogo();toast('Buscando '+c+'…');let n=0;const t=setInterval(()=>{if(go()||++n>12){clearInterval(t);preview(c)}},300)}
+function fxDestino(v){if(v===''||v==null)return'';if(typeof v==='number'||/^\d+$/.test(v))return`<button onclick="fxIr(${+v})">${'Ir al paso '+v}</button>`;
+ const m=String(v).match(/PR-GABS-\d\d/);return m&&FX.some(p=>p.codigo===m[0])?`<button onclick="fxAbrir('${m[0]}')">${esc(v)}</button>`:`<button disabled>${esc(v)}</button>`}
+function fxFiltra(id){FXF=FXF===id?'':id;fxPinta()}
+function fxPinta(){const p=FXP,F=new Set(FORMS.map(f=>f[1]));
+ const mios=x=>!FXF||(x.quien||[]).includes(FXF);
+ let h=`<div class="bar"><button class="pill" onclick="fxVolver()">← Flujos</button>${p.img?`<button class="pill" onclick="fxImg()">🔍 Ver completo</button>`:''}</div>
+ <div class="fxtop"><small class="fxm">${esc(p.codigo)}</small><h3>${esc(p.nombre)}</h3>${p.objetivo?`<p>${esc(p.objetivo)}</p>`:''}
+ <div class="fxlinks">${p.viene?fxDestino('⬅ Viene de '+p.viene):''}${p.sigue?fxDestino('Sigue en '+p.sigue+' ➡'):''}${p.pdf?`<button onclick="window.open('${esc(p.pdf)}','_blank')">📄 Procedimiento (PDF)</button>`:''}</div></div>
+ <div class="fxsec" style="margin-top:8px">¿Qué me toca a mí? Toca un responsable</div>
+ <div class="fxfil"><button class="${FXF?'':'on'}" onclick="fxFiltra('')">Todos</button>${p.carriles.map(c=>`<button class="${FXF===c.id?'on':''}" onclick="fxFiltra('${c.id}')" style="${FXF===c.id?'':'border-color:'+fxColor(c.id)}">${esc(fxCorto(c.nombre))}</button>`).join('')}</div>`;
+ let sec=null,vis=0;
+ p.pasos.forEach(x=>{if(!mios(x)&&x.tipo!=='fin')return;
+  if(x.seccion&&x.seccion!==sec){sec=x.seccion;const S=(p.secciones||[]).find(s=>s.id===sec);h+=`<div class="fxsec">${esc(sec)}${S?'. '+esc(S.titulo):''}</div>`}
+  const col=x.tipo==='fin'?'#64748B':fxColor((x.quien||[])[0]);vis++;
+  const regs=(x.registros||[]).map(r=>`<button class="chip y" onclick="fxForm('${esc(r)}')">📄 ${esc(r)}</button>`).join('');
+  h+=`<div class="fxs ${x.tipo==='decision'?'dec':''}" id="fx${x.n}"><div class="fxn" style="background:${col}"><span>${x.tipo==='fin'?'🏁':x.tipo==='decision'?'?':x.n}</span></div><div class="fxb" style="border-left-color:${col}">
+  <div class="fxq">${(x.quien||[]).map(q=>`<span style="background:${fxColor(q)}">${esc(fxNombre(q))}</span>`).join('')}</div>
+  <h4>${x.tipo==='decision'?'◆ ':''}${esc(x.t)}</h4>${x.que?`<p>${esc(x.que)}</p>`:''}
+  ${x.tiempo?`<div class="fxm">⏱ ${esc(x.tiempo)}</div>`:''}${regs?`<div>${regs}</div>`:''}${x.otros?`<div class="fxm">🗂 ${esc(x.otros)}</div>`:''}
+  ${x.control?`<details><summary>✅ Punto de control</summary>${esc(x.control)}</details>`:''}
+  ${x.tipo==='decision'?`<div class="fxsn">${x.si!=null&&x.si!==''?`<button class="si" onclick="fxSalto(${JSON.stringify(x.si).replace(/"/g,'&quot;')})">✔ Sí → ${esc(fxEt(x.si))}</button>`:''}${x.no!=null&&x.no!==''?`<button class="no" onclick="fxSalto(${JSON.stringify(x.no).replace(/"/g,'&quot;')})">✖ No → ${esc(fxEt(x.no))}</button>`:''}</div>`:''}
+  ${x.sig?`<div class="fxsalta">↪ Sigue en ${esc(fxEt(x.sig))}</div>`:''}
+  </div></div>`});
+ if(!vis)h+='<p class="fxm" style="margin:16px">Este responsable no tiene pasos aquí.</p>';
+ h+=`<div class="note">Fuente: ${esc(p.codigo)}, numeral 6 (descripción del procedimiento). Si algo no coincide, manda la observación por ✉️ Escríbenos.</div>`;
+ $('#fxProc').innerHTML=h}
+function fxEt(v){return typeof v==='number'||/^\d+$/.test(v)?'paso '+v:String(v)}
+function fxSalto(v){if(typeof v==='number'||/^\d+$/.test(v))return fxIr(+v);const m=String(v).match(/PR-GABS-\d\d/);if(m&&FX.some(p=>p.codigo===m[0]))fxAbrir(m[0])}
+function fxIr(n){if(FXF){FXF='';fxPinta()}const e=$('#fx'+n);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1800)}
+/* Flujograma original, dentro de Lex, con zoom */
+function fxImg(){const p=FXP;let o=$('#fxImg');if(!o){o=document.createElement('div');o.id='fxImg';document.body.appendChild(o)}
+ o.innerHTML=`<div class="fxih"><b>${esc(p.codigo)}</b><button onclick="fxZ(-1)">−</button><button onclick="fxZ(1)">+</button>${p.flujo?`<a href="${esc(p.flujo)}" target="_blank" rel="noopener">⤓</a>`:''}<button onclick="$('#fxImg').classList.remove('on')">✕</button></div><div class="fxiw"><img id="fxIm" alt="Flujograma ${esc(p.codigo)}" src="${esc(p.img)}" onerror="this.outerHTML='<p class=fxie>No pude abrir la imagen sin internet. Los pasos de arriba sí funcionan sin conexión.</p>'"></div>`;
+ o.dataset.z=1;o.classList.add('on')}
+function fxZ(d){const o=$('#fxImg'),im=$('#fxIm');if(!im)return;let z=Math.min(4,Math.max(1,(+o.dataset.z||1)+d*.5));o.dataset.z=z;im.style.width=(z*100)+'%'}
 function drawFlow(){const s=$('#fsvg');
  s.innerHTML=`<path class="path" d="M180 30V420"/>`+FN.map((n,k)=>{const[x,y]=POS[k];return `<g class="node" id="n${k}" onclick="pickNode(${k})"><rect x="${x-120}" y="${y-24}" width="240" height="48" rx="16" fill="${n.c}"/><text x="${x-104}" y="${y+7}" class="em">${n.e}</text><text x="${x-72}" y="${y+5}">${n.t}</text><text x="${x+96}" y="${y+5}" style="font-size:11px;opacity:.8">${k+1}</text></g>`}).join('')+
  `<g class="token" id="tok" transform="translate(180 30)" style="opacity:0"><circle r="13" fill="#F7B733" stroke="#fff" stroke-width="3"/><text x="-8" y="5" style="font-size:13px">📄</text></g>`}
@@ -718,7 +791,7 @@ function preview(code){const f=FORMS.find(x=>x[1]===code)||['','',code,'w'];
   <div class="paper"><div class="hd"><img src="${document.querySelector('.paper img, img')?.src||''}"><div><b>ALCALDÍA DE INÍRIDA</b><br>Gestión de Adquisición de Bienes y Servicios<br>${f[2].toUpperCase()} · ${code}</div></div>
   <b>Grupo:</b> ${f[0]}<br><b>Versión:</b> ${f[6]||'—'}<br><b>Estado:</b> ${f[7]||'—'}${rev?'<br><small style="color:#9A3412">Documento en revisión: puede cambiar cuando lo apruebe el comité de calidad.</small>':''}</div>
   <div class="row" style="margin:12px 0 0">${f[3]==='p'?`<button class="btn g" onclick="window.open('${f[4]}','_blank')">📘 Abrir PDF</button>`:`<button class="btn g" onclick="window.open('${f[4]}','_blank')">⬇ Abrir ${f[3]==='x'?'Excel':'Word'}</button>`}
-  ${f[8]?`<button class="btn o" onclick="window.open('${f[8]}','_blank')">🔀 Flujograma</button>`:''}${f[3]!=='p'&&f[5]?`<button class="btn o" onclick="window.open('${f[5]}','_blank')">🖨️ PDF</button>`:''}</div>`;
+  ${f[8]?`<button class="btn o" onclick="$('#modal').classList.remove('on');show('flow');fxAbrir('${code}')">🔀 Flujograma paso a paso</button>`:''}${f[3]!=='p'&&f[5]?`<button class="btn o" onclick="window.open('${f[5]}','_blank')">🖨️ PDF</button>`:''}</div>`;
   $('#modal').classList.add('on');return}
  $('#sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>${code} · ${f[2]}</b><button class="pill" onclick="$('#modal').classList.remove('on')">✕</button></div>
   <div class="paper">(Vista previa del formato. Con la app en línea se abre el documento publicado.)</div>`;
