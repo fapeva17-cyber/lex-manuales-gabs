@@ -219,7 +219,20 @@ async function estadisticas_(env) {
     });
     cursor = r.list_complete ? null : r.cursor;
   } while (cursor);
-  return { ok: true, hoy: hoyCol_(), dias: dias };
+  return { ok: true, hoy: hoyCol_(), dias: dias, registrados: await resumenRegistro_(env) };
+}
+/* Cuántos se han registrado (solo números, sin datos personales). Se guarda 10 minutos. */
+async function resumenRegistro_(env) {
+  if (!env.PUENTE_URL || !env.PUENTE_TOKEN) return null;
+  var c = await env.LEX_KV.get('resumen');
+  if (c) return JSON.parse(c);
+  try {
+    var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'resumen' }) });
+    var o = await r.json(); if (!o.ok) return null;
+    var x = { total: o.total, activos: o.activos, bloqueados: o.bloqueados, tipos: o.tipos, deps: o.deps, dias: o.dias };
+    await env.LEX_KV.put('resumen', JSON.stringify(x), { expirationTtl: 600 });
+    return x;
+  } catch (e) { return null; }
 }
 
 /* Registro de usuarios. Los datos personales van SOLO a la hoja privada (por el puente de Apps Script);
@@ -253,6 +266,7 @@ async function registrar_(d, env, req) {
     if (!o.ok) return { ok: false, error: o.error || 'hoja' };
   } catch (e) { return { ok: false, error: 'red' }; }
   if (env.LEX_KV) await env.LEX_KV.put('r|' + u.id, '1');
+  if (env.LEX_KV) await env.LEX_KV.delete('resumen');
   return { ok: true, id: u.id };
 }
 /* ¿Puede usar la IA? Solo se exige si EXIGIR_REGISTRO = si. Los bloqueados se leen de la hoja cada 15 minutos. */

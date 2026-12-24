@@ -16,7 +16,7 @@ main{max-width:920px;margin:0 auto;padding:16px}
 .bars div{flex:1;background:#2E7DAF;border-radius:4px 4px 0 0;min-height:2px;position:relative}.bars div:hover{background:#0F4761}
 .bars div span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:.7rem;color:#5B6675}
 .ejes{display:flex;justify-content:space-between;font-size:.75rem;color:#5B6675;margin-top:4px}
-.fila{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px;margin:7px 0;font-size:.92rem}
+.fila{display:grid;grid-template-columns:minmax(130px,40%) 1fr 48px;align-items:center;gap:10px;margin:7px 0;font-size:.92rem}
 .fila i{display:block;height:12px;background:#2E7DAF;border-radius:6px}.fila em{font-style:normal;text-align:right;font-weight:600}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.dos{grid-template-columns:1fr}}
 .nota{color:#5B6675;font-size:.82rem;line-height:1.45;margin-top:14px}
@@ -25,11 +25,18 @@ select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #C9D3DD;
 </style>
 </head>
 <body>
-<header><h1>🦉 Lex · Uso de la app</h1><p>Números anónimos: no se guarda quién usa la app, solo cuántas veces.</p></header>
+<header><h1>🦉 Lex · Uso de la app</h1><p>Solo números: aquí no aparecen nombres ni correos.</p></header>
 <main>
 <div style="display:flex;justify-content:flex-end"><label>Periodo: <select id="per" onchange="pinta()"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="400">Todo</option></select></label></div>
 <div id="msg">Cargando…</div>
 <div id="todo" hidden>
+ <div class="card" id="reg"><h2>👥 Personas registradas</h2>
+  <div class="kpis"><div class="k"><small>Registrados en total</small><b id="rTot">0</b></div><div class="k"><small>Registrados hoy</small><b id="rHoy">0</b></div><div class="k"><small>Registrados en el periodo</small><b id="rPer">0</b></div><div class="k"><small>Bloqueados</small><b id="rBlo">0</b></div></div>
+  <div class="dos"><div><h2 style="margin-top:16px">Por tipo de usuario</h2><div id="rTip"></div></div><div><h2 style="margin-top:16px">Por dependencia (funcionarios y contratistas)</h2><div id="rDep"></div></div></div>
+  <p style="margin:16px 0 4px"><a id="rLista" href="https://docs.google.com/spreadsheets/d/1hMaeroGhtGjyjF_AkjyRifBNi7qiybfFf0GllyOjRWE/edit" target="_blank" rel="noopener" style="display:inline-block;background:#0F4761;color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600">👥 Ver la lista de registrados</a></p>
+  <p class="nota" style="margin-top:6px">La lista con nombres y correos está en una hoja privada de Google: solo abre con la cuenta de Google dueña de la hoja. A cualquier otra persona Google le dice que no tiene acceso.</p>
+ </div>
+ <h2 style="font-size:1.02rem;margin:22px 0 0">📱 Uso de la app</h2>
  <div class="kpis" style="margin-top:12px">
   <div class="k"><small>Aparatos que abrieron Lex hoy</small><b id="kHoy">0</b></div>
   <div class="k"><small>Visitas en el periodo (1 por aparato al día)</small><b id="kPer">0</b></div>
@@ -61,6 +68,7 @@ function pinta(){if(!D)return;const n=+per.value,ls=dias(Math.min(n,400),D.hoy);
  const bl=dias(Math.min(n,90),D.hoy),vals=bl.map(d=>tot(Object.fromEntries(Object.entries(D.dias[d]||{}).filter(([k])=>k.startsWith('abrir.'))))),mx=Math.max(1,...vals);
  bars.innerHTML=vals.map((v,i)=>`<div style="height:${v/mx*100}%" title="${fdia(bl[i])}: ${v}">${bl.length<=31&&v?`<span>${v}</span>`:''}</div>`).join('');
  e1.textContent=fdia(bl[0]);e2.textContent=fdia(bl[bl.length-1]);
+ const R=D.registrados;if(!R){document.getElementById('reg').hidden=true}else{rTot.textContent=R.total;rBlo.textContent=R.bloqueados;rHoy.textContent=(R.dias||{})[D.hoy]||0;rPer.textContent=ls.reduce((a,d)=>a+((R.dias||{})[d]||0),0);filas('rTip',R.tipos||{});filas('rDep',R.deps||{})}
  filas('secs',suma(ls,'seccion'));filas('apar',ab);filas('inst',suma(ls,'instalar'))}
 fetch(API).then(r=>r.json()).then(r=>{if(!r.ok){msg.textContent=r.error==='sin_kv'?'El contador todavía no está activado en Cloudflare (falta enlazar el KV LEX_KV).':'No se pudieron leer los datos.';return}D=r;msg.hidden=true;todo.hidden=false;pinta()}).catch(()=>{msg.textContent='Sin conexión con el servidor de Lex. Intenta más tarde.'});
 </script>

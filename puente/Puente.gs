@@ -46,7 +46,8 @@ function doGet(e) {
 
 /* Registro de usuarios de Lex. Lo llama SOLO el Worker (con el TOKEN), por POST.
    accion 'registro': agrega una fila a la hoja de usuarios.
-   accion 'bloqueados': devuelve los ID marcados BLOQUEADO en la columna ESTADO. */
+   accion 'bloqueados': devuelve los ID marcados BLOQUEADO en la columna ESTADO.
+   accion 'resumen': solo números (por tipo, dependencia, día y estado), sin nombres ni correos. */
 function doPost(e) {
   var d = {};
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { return json_({ ok: false, error: 'vacia' }); }
@@ -56,6 +57,20 @@ function doPost(e) {
   if (d.accion === 'bloqueados') {
     var v = hoja.getDataRange().getValues(), h = v[0], iId = h.indexOf('ID'), iEs = h.indexOf('ESTADO');
     return json_({ ok: true, ids: v.slice(1).filter(function (r) { return String(r[iEs]).toUpperCase() === 'BLOQUEADO'; }).map(function (r) { return String(r[iId]); }) });
+  }
+  if (d.accion === 'resumen') {
+    var w = hoja.getDataRange().getValues(), c = w[0], iF = c.indexOf('FECHA'), iT = c.indexOf('TIPO'), iD = c.indexOf('DEPENDENCIA'), iE = c.indexOf('ESTADO');
+    var o = { ok: true, total: 0, activos: 0, bloqueados: 0, tipos: {}, deps: {}, dias: {} };
+    w.slice(1).forEach(function (r) {
+      if (!r[iF]) return;
+      o.total++;
+      if (String(r[iE]).toUpperCase() === 'BLOQUEADO') o.bloqueados++; else o.activos++;
+      var t = String(r[iT] || 'Sin dato'), dp = String(r[iD] || ''), f = r[iF] && r[iF].getTime ? Utilities.formatDate(r[iF], 'America/Bogota', 'yyyy-MM-dd') : '';
+      o.tipos[t] = (o.tipos[t] || 0) + 1;
+      if (dp) o.deps[dp] = (o.deps[dp] || 0) + 1;
+      if (f) o.dias[f] = (o.dias[f] || 0) + 1;
+    });
+    return json_(o);
   }
   if (d.accion !== 'registro') return json_({ ok: false, error: 'accion' });
   var u = d.usuario || {};
