@@ -11,6 +11,7 @@ var BASE_ID = '11lVhzUMbbjvkw6rPqDFY53mY0i64V9FLzwhQ6CbG2uQ';      // SISPSEC - 
 var CPS_IDS = ['1JGcXQhOI3ZRU3q9slDET6170iQ2_nStDs_KN_L9zJXM',      // SISPSEC Integral - CONTRATOS CPS 2027 (desde el 1/1/2027)
                '1Va0F54wwVjKa6T3WIXHczghOs4348R0IH5YOL3263kI'];     // SISPSEC Integral - CONTRATOS CPS 2026
 var REGISTRO_ID = '1XO2WI2xhaGIcAUJNTHF5P1wmRjEyl-A_xQV0LQIa4D8';  // SISPSEC - Registro OJC (comunicaciones y cuentas)
+var USUARIOS_ID = '1hMaeroGhtGjyjF_AkjyRifBNi7qiybfFf0GllyOjRWE'; // Lex · Usuarios registrados (solo la ve el dueño)
 var MAX_POR_CEDULA_HORA = 10;
 var MAX_POR_MINUTO = 60;
 
@@ -42,6 +43,32 @@ function doGet(e) {
     return json_({ ok: false, error: 'hoja' });
   }
 }
+
+/* Registro de usuarios de Lex. Lo llama SOLO el Worker (con el TOKEN), por POST.
+   accion 'registro': agrega una fila a la hoja de usuarios.
+   accion 'bloqueados': devuelve los ID marcados BLOQUEADO en la columna ESTADO. */
+function doPost(e) {
+  var d = {};
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { return json_({ ok: false, error: 'vacia' }); }
+  var token = PropertiesService.getScriptProperties().getProperty('TOKEN');
+  if (!token || d.token !== token) return json_({ ok: false, error: 'acceso' });
+  var hoja = SpreadsheetApp.openById(USUARIOS_ID).getSheetByName('USUARIOS');
+  if (d.accion === 'bloqueados') {
+    var v = hoja.getDataRange().getValues(), h = v[0], iId = h.indexOf('ID'), iEs = h.indexOf('ESTADO');
+    return json_({ ok: true, ids: v.slice(1).filter(function (r) { return String(r[iEs]).toUpperCase() === 'BLOQUEADO'; }).map(function (r) { return String(r[iId]); }) });
+  }
+  if (d.accion !== 'registro') return json_({ ok: false, error: 'accion' });
+  var u = d.usuario || {};
+  if (!/^[a-f0-9-]{36}$/.test(String(u.id || '')) || !u.nombre || !u.correo || u.acepta !== true) return json_({ ok: false, error: 'datos' });
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    hoja.appendRow([new Date(), u.id, txt_(u.nombre, 80), txt_(u.correo, 100), txt_(u.celular, 20), txt_(u.tipo, 40), txt_(u.dependencia, 80),
+      'SÍ', txt_(u.aviso, 20), txt_(u.aparato, 20), 'ACTIVO']);
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true });
+}
+/* Texto seguro para la hoja: recorta y evita que algo se tome como fórmula. */
+function txt_(s, max) { s = String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').trim().slice(0, max); return /^[=+\-@']/.test(s) || /^\d{7,}$/.test(s) ? "'" + s : s; }
 
 function consultar_(cedula) {
   // 1. Contratos de esa cédula o NIT (sin dígito de verificación).

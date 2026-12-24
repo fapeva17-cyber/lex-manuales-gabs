@@ -10,6 +10,7 @@
  *   ESFUERZO, ESFUERZO_ASESOR (opcional)  low | medium | high
  *   MENOR_CUANTIA, CUANTIA_ACTO (asesor)  valor de la menor cuantía y acto que la fija
  *   LEX_KV             (enlace KV, opcional)  guarda el contador anónimo de uso (/contar y /estadisticas)
+ *   EXIGIR_REGISTRO    (opcional)  'si' para que la IA y la consulta del contrato solo respondan a usuarios registrados
  *   LIMITE_DIA         (opcional)  máximo de consultas a la IA al día. Solo se aplica si existe esta variable y el KV LEX_KV
  *   PUENTE_URL         ("¿Dónde va mi cuenta?")  dirección /exec del puente de Apps Script (puente/Puente.gs)
  *   PUENTE_TOKEN       (secreto)  la misma clave TOKEN del puente
@@ -221,6 +222,55 @@ async function estadisticas_(env) {
   return { ok: true, hoy: hoyCol_(), dias: dias };
 }
 
+/* Registro de usuarios. Los datos personales van SOLO a la hoja privada (por el puente de Apps Script);
+   en el KV queda únicamente el ID al azar del aparato, sin nombre ni correo. */
+var TIPOS_USUARIO = ['Funcionario de la Alcaldía', 'Contratista de la Alcaldía', 'Otra entidad pública', 'Ciudadano o proveedor'];
+var DEPENDENCIAS = ['Despacho del Alcalde', 'Secretaría de Gobierno', 'Secretaría de Planeación', 'Secretaría de Educación, Cultura y Deportes',
+  'Secretaría de Salud', 'Secretaría de Tránsito', 'Secretaría Administrativa y Financiera', 'Secretaría de Hacienda',
+  'Oficina de Control Interno', 'Oficina Jurídica y de Contratación'];
+function limpio_(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max); }
+async function registrar_(d, env, req) {
+  if (!env.PUENTE_URL || !env.PUENTE_TOKEN) return { ok: false, error: 'config' };
+  d = d && typeof d === 'object' ? d : {};
+  var u = {
+    nombre: limpio_(d.nombre, 80), correo: limpio_(d.correo, 100).toLowerCase(), celular: limpio_(d.celular, 20).replace(/[^\d+]/g, ''),
+    tipo: limpio_(d.tipo, 40), dependencia: limpio_(d.dependencia, 80), aviso: limpio_(d.aviso, 20), aparato: limpio_(d.aparato, 20), acepta: d.acepta === true
+  };
+  if (u.nombre.length < 3 || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(u.correo) || TIPOS_USUARIO.indexOf(u.tipo) < 0 || !u.acepta) return { ok: false, error: 'datos' };
+  if (u.celular && !/^\+?\d{7,15}$/.test(u.celular)) return { ok: false, error: 'datos' };
+  if (u.tipo.indexOf('Alcaldía') >= 0 ? DEPENDENCIAS.indexOf(u.dependencia) < 0 : (u.dependencia = '', false)) return { ok: false, error: 'datos' };
+  if (env.LEX_KV) {                                        // máximo 5 registros por hora desde la misma conexión
+    var ip = req.headers.get('CF-Connecting-IP') || '', h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + hoyCol_())));
+    var k = 'ip|' + Array.from(h.slice(0, 8)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '|' + new Date().getUTCHours();
+    var n = +(await env.LEX_KV.get(k) || 0);
+    if (n >= 5) return { ok: false, error: 'limite' };
+    await env.LEX_KV.put(k, String(n + 1), { expirationTtl: 3700 });
+  }
+  u.id = crypto.randomUUID();
+  try {
+    var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'registro', usuario: u }) });
+    var o = await r.json();
+    if (!o.ok) return { ok: false, error: o.error || 'hoja' };
+  } catch (e) { return { ok: false, error: 'red' }; }
+  if (env.LEX_KV) await env.LEX_KV.put('r|' + u.id, '1');
+  return { ok: true, id: u.id };
+}
+/* ¿Puede usar la IA? Solo se exige si EXIGIR_REGISTRO = si. Los bloqueados se leen de la hoja cada 15 minutos. */
+async function usuarioValido_(req, env) {
+  if (env.EXIGIR_REGISTRO !== 'si' || !env.LEX_KV) return true;
+  var id = new URL(req.url).searchParams.get('u') || '';
+  if (!/^[a-f0-9-]{36}$/.test(id) || !(await env.LEX_KV.get('r|' + id))) return false;
+  var bloq = await env.LEX_KV.get('bloqueados');
+  if (bloq === null) {
+    try {
+      var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'bloqueados' }) });
+      var o = await r.json(); bloq = JSON.stringify(o.ok ? o.ids : []);
+    } catch (e) { bloq = '[]'; }
+    await env.LEX_KV.put('bloqueados', bloq, { expirationTtl: 900 });
+  }
+  return JSON.parse(bloq).indexOf(id) < 0;
+}
+
 var CATEGORIAS_ASESOR = ['PAA y Banco de proyectos', 'Estudios previos', 'Listas de chequeo', 'Actos de seleccion', 'Minutas'];
 
 var SISTEMA_ASESOR = [
@@ -358,8 +408,10 @@ export default {
     if (!permitido) return json({ ok: false, error: 'origen' }, 403);
     let datos;
     try { datos = JSON.parse((await req.text()).slice(0, 5000)); } catch (e) { return json({ ok: false, error: 'vacia' }, 400); }
-    if (ruta === '/cuenta') return json(await consultarCuenta(datos, env, req));
+    if (ruta === '/registro') return json(await registrar_(datos, env, req));
     if (ruta === '/contar') return json(await contar_(datos, env));
+    if (!(await usuarioValido_(req, env))) return json({ ok: false, error: 'registro' }, 401);
+    if (ruta === '/cuenta') return json(await consultarCuenta(datos, env, req));
     try {
       const kb = await cargarConocimiento_(env);
       if (ruta === '/preguntar') return json(await preguntarLex(datos, env, kb));
