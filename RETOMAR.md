@@ -17,11 +17,12 @@
   - Modelo por defecto: claude-opus-5-5. Un chat cuesta unos US$0,05 y una consulta del asesor unos US$0,08.
 - **Fuente del contenido:** carpeta de Drive **GABS_2026_PUBLICADOS** (1yPwopSN4EGNSsgEr02hIqkWqofjvd292).
   - El M-GABS-01 v8, el M-GABS-02, los PR-GABS-01 a 10 y el Listado maestro (227 formatos, corte 16/12/2026).
-  - Casi todo está "En revisión" (pendiente del comité de calidad). La app lo muestra.
+  - Desde el 24/12/2026 todo está "Vigente" (Decreto 210 de 2026).
 - **Presentación:** `presentacion/Diapositiva_Lex_QR.png` (diapositiva con el QR) y `presentacion/QR_Lex_app.png`.
-- **Decreto de adopción:** `05_Acto_de_adopcion` en GABS_2026_PUBLICADOS.
-  - Tiene el ARTÍCULO OCTAVO, que autoriza a Lex como herramienta de IA (numeral 12.4 del M-GABS-02).
-  - Faltan los espacios en rojo: fecha del comité, acto que se deroga, fecha de expedición y nombres.
+- **Decreto de adopción:** Decreto 210 del 24/12/2026, firmado. PDF en `05_Acto_de_adopcion` de GABS_2026_PUBLICADOS (Drive 15gIMSULpx_nXeEO-XGkmLmarfFzt61gp).
+  - En la app: tarjeta "Decreto de adopción" en Inicio, que abre la vista `v-decreto` (quién firma qué y enlace al PDF).
+  - Lex responde con su texto: `decreto_210_2026.txt` lo carga `build_conocimiento.py` como "Decreto 210 de 2026" y agrega `catalogo.acto_adopcion`.
+  - El Listado maestro pasó a "Vigente" con corte 24/12/2026.
 
 ## Qué hace la app hoy
 - Inicio con tarjetas. "Quiero contratar algo" abre el asesor. Supervisor, Cambiar el contrato, No está cumpliendo y El contrato terminó le preguntan a Lex. "Aprobar un pago" abre el paso a paso.

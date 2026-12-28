@@ -8,7 +8,7 @@ La carpeta debe tener los PDF de 01_Manuales y 02_Procedimientos, con nombres qu
 El listado maestro publicado aporta el catálogo: manuales, procedimientos (PDF y flujograma) y formatos
 (enlace al editable y al PDF).
 """
-import collections, json, os, re, subprocess, sys
+import collections, json, os, re, subprocess, sys, unicodedata
 import openpyxl
 
 FIX = {'secop': 'SECOP', 'mae': 'MAE', 'paa': 'PAA', 'inirida': 'Inírida', 'mipyme': 'Mipyme', 'cps': 'CPS',
@@ -148,6 +148,38 @@ def catalogo(xlsx):
     return out
 
 
+# Acto de adopción: texto en decreto_210_2026.txt (junto a este script) y PDF firmado en 05_Acto_de_adopcion
+DECRETO = {'numero': '210', 'fecha': '24/12/2026', 'doc': 'Decreto 210 de 2026',
+           'titulo': 'Decreto 210 del 24 de diciembre de 2026: adopción de los manuales, procedimientos y formatos del proceso GABS y delegación de funciones en el Jefe de la Oficina Jurídica y de Contratación',
+           'pdf': 'https://drive.google.com/file/d/15gIMSULpx_nXeEO-XGkmLmarfFzt61gp/view',
+           'carpeta': '05_Acto_de_adopcion', 'texto': 'decreto_210_2026.txt'}
+
+
+def decreto_adopcion(cat):
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), DECRETO['texto'])
+    if not os.path.exists(ruta):
+        return []
+    cat['acto_adopcion'] = {k: v for k, v in DECRETO.items() if k != 'texto'}
+    pars = [p.strip() for p in open(ruta, encoding='utf-8').read().split('\n\n') if p.strip()]
+    secs, actual = [], {'num': '0', 'titulo': 'Encabezado y considerandos', 'l': []}
+    secs.append(actual)
+    for p in pars:
+        m = re.match(r'^ART[ÍI]CULO\s+([A-ZÁÉÍÓÚ ]+?)\.\s+(.+?)\.\s', p)
+        if m:
+            actual = {'num': 'Art. ' + m.group(1).strip().lower(), 'titulo': m.group(2).strip(), 'l': []}
+            secs.append(actual)
+        if p.startswith('CAPÍTULO'):
+            continue
+        actual['l'].append(p)
+    trozos = []
+    for s in secs:
+        for k, t in enumerate(partir('\n\n'.join(s['l']))):
+            tid = 'DEC210-' + re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s['num'].replace('Art. ', '')).encode('ascii', 'ignore').decode()) + (f'-{k + 1}' if k else '')
+            trozos.append({'id': tid, 'doc': DECRETO['doc'], 'manual': DECRETO['titulo'], 'num': s['num'],
+                           'titulo': s['titulo'] + (f' (parte {k + 1})' if k else ''), 'texto': t})
+    return trozos
+
+
 if __name__ == '__main__':
     carpeta, xlsx, salida = sys.argv[1:4]
     cat = catalogo(xlsx)
@@ -159,6 +191,7 @@ if __name__ == '__main__':
             continue
         cod = m.group(1)
         trozos += trocea(os.path.join(carpeta, f), cod, nombres.get(cod, ''), cod.startswith('M-'))
+    trozos += decreto_adopcion(cat)
     json.dump({'version': 'Publicado ' + cat['corte'], 'trozos': trozos, 'catalogo': cat},
               open(salida, 'w', encoding='utf-8'), ensure_ascii=False)
     print(len(trozos), 'apartes,', sum(len(t['texto']) for t in trozos), 'caracteres;',

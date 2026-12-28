@@ -122,6 +122,10 @@ h2.t{margin:4px 18px 10px;font-size:20px}
 .ask input{flex:1;border:0;outline:0;font:inherit;font-size:14px;min-width:0}
 .mini{display:flex;align-items:flex-end;gap:4px;padding:0 10px}
 .mini .bubble{margin-bottom:30px;font-size:14px}
+.dec{margin:6px 16px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px #0001;font-size:14px;line-height:1.45}
+.dec h3{margin:0 0 6px;color:var(--navy);font-size:17px}.dec h4{margin:14px 0 6px;color:var(--navy)}.dec ul{padding-left:18px;margin:4px 0}.dec li{margin:4px 0}
+.decb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.decb .rb,.dec>.rb{text-decoration:none;display:inline-block;width:auto;height:auto;padding:9px 13px;border-radius:12px;font-size:13.5px;font-weight:700}
+.dect{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:13.5px}.dect th{background:#D9E2F3;color:var(--navy);text-align:left;padding:7px 8px;border-radius:8px 8px 0 0}.dect td{padding:6px 8px;border-bottom:1px solid #E6EBF2}
 .note{margin:6px 16px;background:#FFF6E0;border-radius:14px;padding:8px 12px;font-size:12px;color:#6B4E00}
 /* --------- flujo --------- */
 .flow{position:relative;margin:0 12px}
@@ -334,11 +338,53 @@ h2.t{margin:4px 18px 10px;font-size:20px}
   </div>
   <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#E8590C,#F5B731)" onclick="show('cuenta')"><span class="ic">📄</span><b>¿Dónde va mi contrato?<br><small style="font-weight:400;opacity:.9">Consulta con tu cédula</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#4A7BF7,#7B3FE4)" onclick="show('plazos')"><span class="ic">⏱️</span><b>Calcular plazos<br><small style="font-weight:400;opacity:.9">Fechas, festivos, PDF y calendario</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
+  <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#5B3A1A,#A0522D)" onclick="show('decreto')"><span class="ic">📜</span><b>Decreto de adopción<br><small style="font-weight:400;opacity:.9">Decreto 210 de 2026 · quién firma qué</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <button class="card" style="margin:12px 16px 0;width:calc(100% - 32px);min-height:0;flex-direction:row;align-items:center;gap:12px;background:linear-gradient(135deg,#0F4761,#139A8E)" onclick="toast('🚧 Próximamente: tutorial paso a paso del cargue de un CPS en SISPSEC')"><span class="ic">🧾</span><b>SISPSEC · Cargue de CPS<br><small style="font-weight:400;opacity:.85">Paso a paso para el usuario</small></b><span style="margin-left:auto;font-size:22px">➡️</span></button>
   <div class="books">
    <div class="book" role="button" onclick="abrirDoc('M-GABS-01')" style="cursor:pointer;background:linear-gradient(135deg,#0F4761,#1F6C8F)"><span>📘</span>Manual de Contratación</div>
    <div class="book" role="button" onclick="abrirDoc('M-GABS-02')" style="cursor:pointer;background:linear-gradient(135deg,#1B6B3A,#2E8B57)"><span>📗</span>Manual de Supervisión</div>
   </div>
+ </section>
+
+ <!-- DECRETO DE ADOPCIÓN -->
+ <section class="view" id="v-decreto">
+  <div class="bar"><button class="pill" onclick="show('home')">← Inicio</button><b>📜 Decreto de adopción</b></div>
+  <div class="dec">
+   <h3>Decreto 210 del 24 de diciembre de 2026</h3>
+   <p>Adopta en su versión 01 el Manual de Contratación (M-GABS-01), el Manual de Supervisión e Interventoría (M-GABS-02), los procedimientos PR-GABS-01 a PR-GABS-10 con sus flujogramas y los 227 formatos y guías del Anexo Único. Delega funciones en el Jefe de la Oficina Jurídica y de Contratación y modifica el Decreto 0125 de 2024.</p>
+   <div class="decb"><a class="rb" id="decPdf" href="https://drive.google.com/file/d/15gIMSULpx_nXeEO-XGkmLmarfFzt61gp/view" target="_blank" rel="noopener">📄 Ver el decreto firmado (PDF)</a><button class="rb" onclick="show('forms')">📂 Formatos del Anexo Único</button></div>
+   <h4>¿Quién firma qué?</h4>
+   <table class="dect"><tr><th>Jefe de la Oficina Jurídica y de Contratación (por delegación, art. 4)</th></tr>
+    <tr><td>Avisos de convocatoria de los procesos de selección</td></tr>
+    <tr><td>Adendas, con el soporte de la dependencia que estructuró el proceso (las que solo cambian el cronograma, directamente)</td></tr>
+    <tr><td>Respuestas a las observaciones de los interesados</td></tr>
+    <tr><td>Presidir las audiencias: aclaración del pliego, asignación de riesgos, adjudicación, único oferente y demás</td></tr>
+    <tr><td>Designar los supervisores de los contratos y convenios</td></tr>
+    <tr><td>Aprobar las garantías de los contratos y de sus modificaciones</td></tr>
+    <tr><td>Adelantar los procedimientos sancionatorios contractuales (Decreto 0125 de 2024 y PR-GABS-06)</td></tr>
+    <tr><td>Coordinar la estructuración jurídica de los procesos</td></tr>
+    <tr><td>Los demás documentos de trámite que no impliquen celebrar el contrato ni comprometer el gasto</td></tr>
+    <tr><td>Contestar las acciones de tutela e impugnar los fallos (art. 5)</td></tr></table>
+   <table class="dect"><tr><th>Alcalde Municipal, como ordenador del gasto (art. 4, parágrafo segundo)</th></tr>
+    <tr><td>Actos de apertura e invitaciones, con la designación del comité evaluador</td></tr>
+    <tr><td>Adjudicación, declaratoria de desierto y aceptación de la oferta</td></tr>
+    <tr><td>Acto de justificación de la contratación directa</td></tr>
+    <tr><td>Celebración, modificación, adición, prórroga, cesión, suspensión, terminación y liquidación de contratos y convenios</td></tr>
+    <tr><td>Declaratoria de urgencia manifiesta</td></tr>
+    <tr><td>Adopción del Plan Anual de Adquisiciones</td></tr></table>
+   <table class="dect"><tr><th>Secretaría de Planeación y Desarrollo Económico (art. 6)</th></tr>
+    <tr><td>Actualizaciones del PAA y certificación de inclusión en el PAA y en el Banco de Programas y Proyectos (F-GABS-202), por conducto del Profesional Universitario, Grado 02, del Banco de Programas y Proyectos</td></tr></table>
+   <h4>Otras reglas del decreto</h4>
+   <ul>
+    <li><b>Incumplimiento (art. 9):</b> el supervisor radica el informe directamente en la Oficina Jurídica y de Contratación, con antelación suficiente para actuar dentro del plazo de ejecución. Se verifica en 5 días hábiles, prorrogables hasta 8.</li>
+    <li><b>Formatos (art. 3):</b> se crean, modifican o retiran por el control de documentos del SIG, sin nuevo decreto.</li>
+    <li><b>Lex (art. 13):</b> es medio de consulta autorizado; no reemplaza el texto de los documentos adoptados ni el criterio de quien firma.</li>
+    <li><b>Transición (art. 14):</b> los procesos iniciados antes siguen con las reglas anteriores; a los contratos en ejecución se les aplica el nuevo manual de supervisión desde su vigencia.</li>
+    <li><b>Vigencia (art. 15):</b> rige desde su publicación y deroga los Decretos 022 de 2022, 028 de 2025 y 089 de 2020.</li>
+   </ul>
+   <button class="rb" style="margin-top:6px" onclick="preguntaRapida('¿Qué funciones delega el Decreto 210 de 2026 en el Jefe de la Oficina Jurídica y de Contratación y cuáles conserva el Alcalde?')">🦉 Pregúntale a Lex sobre el decreto</button>
+  </div>
+  <div class="note">Fuente: Decreto 210 del 24/12/2026. Carpeta GABS_2026_PUBLICADOS › 05_Acto_de_adopcion.</div>
  </section>
 
  <!-- PASO A PASO -->
@@ -682,7 +728,7 @@ if(!lexReg())$('#reg').classList.add('on');
 const lexAparato=()=>{const u=navigator.userAgent;return /iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iphone':/android/i.test(u)?'android':/windows|macintosh|linux|cros/i.test(u)?'computador':'otro'};
 function lexEnvia(e){if(!/github\.io$/.test(location.hostname)||!e.length)return;try{fetch(LEX_API.replace(/\/$/,'')+'/contar',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({e}),keepalive:true}).catch(()=>{})}catch(_){}}
 function lexHoy(){const h=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);let c;try{c=JSON.parse(localStorage.lexCnt||'{}')}catch(_){c={}}if(c.d!==h)c={d:h,s:[]};return c}
-function lexUso(v){const sec={ask:'preguntar',asesor:'asesor',cuenta:'contrato',plazos:'plazos',forms:'formatos',list:'manuales',step:'manuales',flow:'manuales',send:'escribenos'}[v];if(!sec)return;const c=lexHoy();if(c.s.includes(sec))return;c.s.push(sec);localStorage.lexCnt=JSON.stringify(c);lexEnvia([['seccion',sec]])}
+function lexUso(v){const sec={decreto:'decreto',ask:'preguntar',asesor:'asesor',cuenta:'contrato',plazos:'plazos',forms:'formatos',list:'manuales',step:'manuales',flow:'manuales',send:'escribenos'}[v];if(!sec)return;const c=lexHoy();if(c.s.includes(sec))return;c.s.push(sec);localStorage.lexCnt=JSON.stringify(c);lexEnvia([['seccion',sec]])}
 addEventListener('load',()=>setTimeout(()=>{const c=lexHoy();if(c.a)return;c.a=1;localStorage.lexCnt=JSON.stringify(c);const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;lexEnvia([['abrir',lexAparato()],['modo',app?'app':'navegador']])},1500));
 if(!(typeof google!=='undefined'&&google.script&&google.script.run)){
  function R(){}
