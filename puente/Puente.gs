@@ -1,7 +1,7 @@
 /**
  * Lex · Puente "¿Dónde va mi cuenta?" (Google Apps Script)
  * Lee las hojas privadas de SISPSEC con la cuenta de quien lo publica y responde SOLO
- * el estado y las fechas de las cuentas de una cédula. Nunca el valor, el objeto ni el nombre.
+ * en qué paso va la elaboración del contrato de una cédula. Nunca las fechas, el valor, el objeto ni el nombre.
  * Solo atiende al Worker de Lex, que manda el TOKEN.
  *
  * Propiedades del script:
@@ -35,9 +35,7 @@ function doGet(e) {
   if (cedula.length < 5 || cedula.length > 12) return json_({ ok: false, error: 'cedula' });
   if (!dentroDelLimite_(cedula)) return json_({ ok: false, error: 'limite' });
   try {
-    var r = consultar_(cedula);
-    r.expedientes = consultarContratos_(cedula);
-    return json_(r);
+    return json_({ ok: true, expedientes: consultarContratos_(cedula) });   // solo la ruta del contrato: sin cuentas ni pagos
   } catch (err) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: 'hoja' });
@@ -156,15 +154,15 @@ var PASOS_CPS = [
   { n: 6, t: 'Aceptadas las correcciones' },
   { n: 7, t: 'Minuta generada' },
   { n: 8, t: 'Enviado para firma' },
-  { n: 9, t: 'Firmado por el Despacho' },
-  { n: 10, t: 'Pasa a firmar el contratista' },
+  { n: 9, t: 'Firma del Despacho (Alcalde)' },
+  { n: 10, t: 'Firma del contratista' },
   { n: 11, t: 'Enviado para registro presupuestal' },
   { n: 12, t: 'Retornó del área de Presupuesto' },
   { n: 13, t: 'Afiliación a la ARL' },
   { n: 14, t: 'Listo para suscribir el acta de inicio' }
 ];
 var EVENTOS_CPS = {
-  APERTURA: 1, CARGA: 1, DOCUMENTOS_CARGADOS: 1,
+  CARGA: 1, DOCUMENTOS_CARGADOS: 1,                    // APERTURA no cuenta: abrir el expediente no es cargar documentos
   ENVIO: 2, RECIBIDO_FISICO: 2, RADICADO: 2,
   ASIGNADO: 3,
   DEVUELTO: 'DEV', SIN_OBSERVACIONES: 'OK', NO_PRESENTA_OBSERVACIONES: 'OK',
@@ -194,7 +192,7 @@ function contratosDeLibro_(libro, cedula) {
   });
   return exps.map(function (e) {
     var hist = porEp[e.EP].filter(function (h) { return h.d; }).sort(function (a, b) { return a.d - b.d; });
-    return { ep: String(e.EP).replace(/-1900$/, ''), creado: fecha_(e.CREADO), pasos: calcularPasos_(hist) };
+    return { ep: String(e.EP).replace(/-1900$/, ''), pasos: calcularPasos_(hist) };
   }).sort(function (a, b) { return String(b.ep).localeCompare(String(a.ep)); });
 }
 
@@ -209,10 +207,12 @@ function calcularPasos_(hist) {
       devuelto = true;
       est[4] = { n: 4, t: 'Devuelto para correcciones', estado: 'devuelto', fecha: f, detalle: h.det ? String(h.det).slice(0, 300) : '' };
       est[5].estado = est[6].estado = 'pendiente'; est[5].fecha = est[6].fecha = '';
-      maxN = Math.max(maxN, 4); return;
+      maxN = 4; return;
     }
     if (k === 'OK') { est[4] = { n: 4, t: 'No presenta observaciones', estado: 'hecho', fecha: f }; maxN = Math.max(maxN, 4); return; }
-    if (devuelto && k <= 2 && maxN >= 4) k = 5;          // volvió a cargar o radicar después de la devolución
+    if (devuelto && k === 1) return;                     // cargar un documento no es reingresar: se espera el reenvío
+    if (devuelto && k === 2) k = 5;                      // volvió a enviar o radicar después de la devolución
+    if (k === 13) { est[13].estado = 'hecho'; return; }  // la ARL puede llegar antes o después del RP: no da por hecho el RP
     if (devuelto && k >= 5 && est[4].estado === 'devuelto') est[4].estado = 'hecho_dev';
     if (k <= maxN && est[k].estado === 'hecho' && k !== 5) { est[k].fecha = f; return; }
     est[k].estado = 'hecho'; est[k].fecha = f; maxN = Math.max(maxN, k);
@@ -227,7 +227,7 @@ function calcularPasos_(hist) {
   PASOS_CPS.forEach(function (p) { if (p.n < maxN && est[p.n].estado === 'pendiente') est[p.n].estado = 'hecho'; });
   var actual = PASOS_CPS.filter(function (p) { return est[p.n].estado === 'pendiente' || est[p.n].estado === 'devuelto'; })[0];
   if (actual) est[actual.n].actual = true;
-  return PASOS_CPS.map(function (p) { return est[p.n]; });
+  return PASOS_CPS.map(function (p) { est[p.n].fecha = ''; return est[p.n]; });   // la app no muestra la fecha de cada movimiento
 }
 
 /* ---------- utilidades ---------- */

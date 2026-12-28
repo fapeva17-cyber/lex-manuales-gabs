@@ -85,3 +85,9 @@ días entre fechas, festivos por año, PDF (lib/jspdf, se carga solo al pulsarlo
 Festivos: se calculan por regla (Ley 51 de 1983 + Semana Santa), no hay que actualizarlos cada año.
 Días no hábiles de la Alcaldía (día cívico, cierre): agregarlos en no_habiles.json → {"fecha":"AAAA-MM-DD","motivo":"..."}.
 Cada persona puede agregar los suyos (quedan solo en su celular).
+
+## Ruta del contrato sin fechas (27/12/2026) — HECHO
+Decisión del usuario: «¿Dónde va mi contrato?» muestra solo en qué paso va, sin la fecha de cada movimiento, sin cuentas ni pagos.
+Puente versión 8 (para devolverse: Gestionar implementaciones, versión 7). El RP (11 y 12) y la ARL (13) pueden llegar en cualquier orden.
+Tras una devolución, el paso 5 se enciende con REINGRESO, ENVIO o RECIBIDO_FISICO, no con CARGA. APERTURA no enciende el paso 1.
+PASAR_A_FIRMAR se registra cuando el contratista YA firmó.
