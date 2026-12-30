@@ -44,7 +44,7 @@ function doGet(e) {
 
 /* Registro de usuarios de Lex. Lo llama SOLO el Worker (con el TOKEN), por POST.
    accion 'registro': agrega una fila a la hoja de usuarios.
-   accion 'bloqueados': devuelve los ID marcados BLOQUEADO en la columna ESTADO.
+   accion 'bloqueados': devuelve los ID marcados BLOQUEADO (ids) y los demás (activos), según la columna ESTADO.
    accion 'lista': fecha, nombre, correo, celular, tipo, dependencia y estado, para el panel de uso (el Worker exige la clave CLAVE_ADMIN).
    accion 'resumen': solo números (por tipo, dependencia, día y estado), sin nombres ni correos. */
 function doPost(e) {
@@ -55,7 +55,9 @@ function doPost(e) {
   var hoja = SpreadsheetApp.openById(USUARIOS_ID).getSheetByName('USUARIOS');
   if (d.accion === 'bloqueados') {
     var v = hoja.getDataRange().getValues(), h = v[0], iId = h.indexOf('ID'), iEs = h.indexOf('ESTADO');
-    return json_({ ok: true, ids: v.slice(1).filter(function (r) { return String(r[iEs]).toUpperCase() === 'BLOQUEADO'; }).map(function (r) { return String(r[iId]); }) });
+    var filas = v.slice(1).filter(function (r) { return r[iId]; }), bl = function (r) { return String(r[iEs]).toUpperCase() === 'BLOQUEADO'; };
+    return json_({ ok: true, ids: filas.filter(bl).map(function (r) { return String(r[iId]); }),
+      activos: filas.filter(function (r) { return !bl(r); }).map(function (r) { return String(r[iId]); }) });
   }
   if (d.accion === 'lista') {
     var L = hoja.getDataRange().getValues(), e0 = L[0], j = function (n) { return e0.indexOf(n); };

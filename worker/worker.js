@@ -285,7 +285,7 @@ async function registrar_(d, env, req) {
     var k = 'ip|' + Array.from(h.slice(0, 8)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('') + '|' + new Date().getUTCHours();
     var n = +(await env.LEX_KV.get(k) || 0);
     if (n >= 5) return { ok: false, error: 'limite' };
-    await env.LEX_KV.put(k, String(n + 1), { expirationTtl: 3700 });
+    try { await env.LEX_KV.put(k, String(n + 1), { expirationTtl: 3700 }); } catch (e) { /* límite diario del KV: se sigue */ }
   }
   u.id = crypto.randomUUID();
   try {
@@ -293,24 +293,41 @@ async function registrar_(d, env, req) {
     var o = await r.json();
     if (!o.ok) return { ok: false, error: o.error || 'hoja' };
   } catch (e) { return { ok: false, error: 'red' }; }
-  if (env.LEX_KV) await env.LEX_KV.put('r|' + u.id, '1');
-  if (env.LEX_KV) await env.LEX_KV.delete('resumen');
+  // La hoja es la que manda. Si el KV llegó a su límite diario, el registro igual vale:
+  // el usuario queda reconocido apenas se refresque la lista de la hoja (máximo 15 minutos).
+  try { if (env.LEX_KV) await env.LEX_KV.put('r|' + u.id, '1'); } catch (e) {}
+  try { if (env.LEX_KV) await env.LEX_KV.delete('resumen'); } catch (e) {}
   return { ok: true, id: u.id };
 }
-/* ¿Puede usar la IA? Solo se exige si EXIGIR_REGISTRO = si. Los bloqueados se leen de la hoja cada 15 minutos. */
+/* ¿Puede usar la IA? Solo se exige si EXIGIR_REGISTRO = si. La lista de la hoja (activos y bloqueados)
+   se lee cada 15 minutos; así funciona aunque el KV haya llegado a su límite diario de escrituras. */
+var ESTADOS_MEMORIA = null;
+async function estadosHoja_(env) {
+  try {
+    var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'bloqueados' }) });
+    var o = await r.json(); if (!o.ok) return null;
+    var est = { b: o.ids || [], a: o.activos || [] };
+    ESTADOS_MEMORIA = { t: Date.now(), e: est };
+    try { await env.LEX_KV.put('estados', JSON.stringify(est), { expirationTtl: 900 }); } catch (e) {}
+    return est;
+  } catch (e) { return null; }
+}
 async function usuarioValido_(req, env) {
   if (env.EXIGIR_REGISTRO !== 'si' || !env.LEX_KV) return true;
   var id = new URL(req.url).searchParams.get('u') || '';
-  if (!/^[a-f0-9-]{36}$/.test(id) || !(await env.LEX_KV.get('r|' + id))) return false;
-  var bloq = await env.LEX_KV.get('bloqueados');
-  if (bloq === null) {
-    try {
-      var r = await fetch(env.PUENTE_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: env.PUENTE_TOKEN, accion: 'bloqueados' }) });
-      var o = await r.json(); bloq = JSON.stringify(o.ok ? o.ids : []);
-    } catch (e) { bloq = '[]'; }
-    await env.LEX_KV.put('bloqueados', bloq, { expirationTtl: 900 });
+  if (!/^[a-f0-9-]{36}$/.test(id)) return false;
+  var est = null;
+  try { est = JSON.parse(await env.LEX_KV.get('estados') || 'null'); } catch (e) {}
+  if (!est && ESTADOS_MEMORIA && Date.now() - ESTADOS_MEMORIA.t < 900000) est = ESTADOS_MEMORIA.e;
+  if (!est) est = (await estadosHoja_(env)) || { b: [], a: [] };
+  if (est.b.indexOf(id) >= 0) return false;
+  if (est.a.indexOf(id) >= 0 || (await env.LEX_KV.get('r|' + id))) return true;
+  // Recién registrado y el KV no lo pudo guardar: se vuelve a leer la hoja, como mucho una vez por minuto.
+  if (!ESTADOS_MEMORIA || Date.now() - ESTADOS_MEMORIA.t > 60000) {
+    est = await estadosHoja_(env);
+    return !!est && est.a.indexOf(id) >= 0;
   }
-  return JSON.parse(bloq).indexOf(id) < 0;
+  return false;
 }
 
 var CATEGORIAS_ASESOR = ['PAA y Banco de proyectos', 'Estudios previos', 'Listas de chequeo', 'Actos de seleccion', 'Minutas'];
