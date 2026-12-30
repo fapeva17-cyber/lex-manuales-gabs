@@ -746,7 +746,7 @@ function cargarCatalogo(){if(CARGADO||!(typeof google!=='undefined'&&google.scri
  google.script.run.withSuccessHandler(c=>{
   const P=c.procedimientos.map(p=>['Procedimientos',p.codigo,p.nombre,'p',p.pdf,p.pdf,p.version,p.estado,p.flujo]);
   const M=c.manuales.map(m=>['Manuales',m.codigo,m.nombre,'p',m.pdf,m.pdf,m.version,m.estado,'']);
-  const F=c.formatos.map(f=>[CORTO[f.categoria]||f.categoria,f.codigo,f.nombre,f.tipo,f.url,f.pdf,f.version,f.estado,'']);
+  const F=c.formatos.map(f=>[CORTO[f.categoria]||f.categoria,f.codigo,f.nombre,f.tipo,f.url,f.pdf,f.version,f.estado,'',f.nota||'']);
   FORMS.length=0;FORMS.push(...M,...P,...F);
   STAGES=['Todos',...new Set(FORMS.map(f=>f[0]))];fstage='Todos';
   $('#v-forms .bar b').innerHTML=`📄 Documentos publicados <small style="font-weight:400;opacity:.7">(${F.length} formatos${c.corte?' · corte '+c.corte:''})</small>`;
@@ -758,11 +758,11 @@ function drawForms(q){cargarCatalogo();if(CARGADO&&FORMS.length&&!FORMS[0][4]&&F
  const pal=n(q||'').split(/[^a-z0-9ñ-]+/).filter(w=>w&&!VAC.has(w));
  const raiz=w=>[w].concat(w.length>4&&/es$/.test(w)?[w.slice(0,-2)]:[],w.length>3&&/s$/.test(w)?[w.slice(0,-1)]:[]);
  const tiene=(h,ws,w)=>/\d/.test(w)?h.includes(w):raiz(w).some(r=>ws.some(x=>x.startsWith(r)));
- const res=FORMS.filter(f=>(fstage==='Todos'||f[0]===fstage)&&(()=>{const h=n(f.slice(0,3).join(' ')),ws=h.split(/[^a-z0-9ñ]+/);return pal.every(w=>tiene(h,ws,w))})());
+ const res=FORMS.filter(f=>(fstage==='Todos'||f[0]===fstage)&&(()=>{const h=n(f.slice(0,3).concat(f[9]||'').join(' ')),ws=h.split(/[^a-z0-9ñ]+/);return pal.every(w=>tiene(h,ws,w))})());
  const ic=t=>t==='p'?['📘','PDF','p']:t==='x'?['📊','EXCEL','x']:['📝','WORD','w'];
  $('#flist').innerHTML=res.slice(0,80).map((f,k)=>{const [e,l,c]=ic(f[3]);return `<div class="fm" style="animation-delay:${Math.min(k,15)*.03}s">
   <div class="fi ${c}"><span>${e}</span>${l}</div>
-  <div class="txt"><b>${f[2]}</b><small>${f[1]} · ${f[0]}${f[6]?' · v'+f[6]:''}</small></div>
+  <div class="txt"><b>${f[2]}</b><small>${f[1]} · ${f[0]}${f[6]?' · v'+f[6]:''}</small>${f[9]?`<small style="display:block;color:#1F5C7A">📋 ${esc(f[9])}</small>`:''}</div>
   <button class="ib" onclick="preview('${f[1]}')" title="Ver">👁️</button><button class="ib d" onclick="dl('${f[1]}')" title="Abrir">⬇</button></div>`}).join('')
   +(res.length>80?`<p style="text-align:center;color:#5B6675">… y ${res.length-80} más. Escribe en el buscador para encontrarlo 🔎</p>`:'')
   ||'<p style="text-align:center;color:#5B6675">No encontré ese documento 🤔</p>'}
