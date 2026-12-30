@@ -180,6 +180,49 @@ def decreto_adopcion(cat):
     return trozos
 
 
+# Notas de contenido de formatos publicados: hacen visible en Lex (buscador e IA) lo que trae un formato y no dice su nombre.
+NOTAS = {
+    'F-GABS-016': {
+        'nota': 'Incluye al final la lista de chequeo del contrato de transferencia de subsidios de servicios públicos (acueducto, alcantarillado y aseo).',
+        'titulo': 'Lista de chequeo del contrato de transferencia de subsidios de servicios públicos',
+        'texto': ('La lista de chequeo del contrato de transferencia de subsidios de servicios públicos domiciliarios de acueducto, '
+                  'alcantarillado y aseo no es un formato aparte: está al final del formato F-GABS-016, Estudio de conveniencia y '
+                  'oportunidad, análisis del sector transferencia de subsidios, en la carpeta 04_Formatos/02_Estudios_previos de Lex. '
+                  'Se diligencia para armar y revisar el expediente, marcando SI, NO o NA y el folio de cada documento. '
+                  'Etapa precontractual: decreto de estratificación y constancia de entrega al prestador; acuerdo del Concejo que fija '
+                  'los porcentajes de subsidio y contribución; reporte del prestador de usuarios por estrato, necesidad de subsidios y '
+                  'recaudo de contribuciones, con la verificación de la alcaldía; balance de subsidios y contribuciones por servicio; '
+                  'acta de balance final o conciliación del contrato de la vigencia anterior; certificado de inclusión en el Plan Anual '
+                  'de Adquisiciones y el Banco de Proyectos; estudio previo F-GABS-016; matriz de riesgos; autorización de giro directo '
+                  'del SGP de agua potable, si aplica; solicitud de CDP y CDP por servicio, rubro y fuente. '
+                  'Documentos de la empresa de servicios públicos: certificado de existencia y representación legal o acto de creación; '
+                  'inscripción en el Registro Único de Prestadores (RUPS) de la Superintendencia de Servicios Públicos Domiciliarios; '
+                  'acto de adopción de tarifas conforme a la metodología de la CRA; documento de identidad del representante legal; RUT; '
+                  'autorización del órgano competente si los estatutos lo exigen; certificación de aportes a seguridad social y '
+                  'parafiscales; antecedentes disciplinarios, fiscales, judiciales y de medidas correctivas; listas restrictivas; '
+                  'certificado de cuenta bancaria. Perfeccionamiento: oficio remisorio, acto de justificación si es del caso, contrato '
+                  'F-GABS-065 y designación de supervisión. Legalización: registro presupuestal, garantías si se exigen, publicación en '
+                  'SECOP I y reporte en el SUI, acta de inicio. Etapa contractual: control de cada giro con la factura de subsidios y sus '
+                  'soportes y el visto bueno del supervisor. Etapa poscontractual: novedades contractuales, conciliación de subsidios '
+                  'facturados, glosados y girados y de contribuciones, traslado del superávit al Fondo de Solidaridad y Redistribución '
+                  'de Ingresos, informe final de supervisión, acta de balance final o acta de liquidación si el contrato la pactó '
+                  '(dentro de los 4 meses siguientes a la terminación) y constancia de cierre del expediente.'),
+    },
+}
+
+
+def notas_formatos(cat):
+    trozos = []
+    for f in cat['formatos']:
+        n = NOTAS.get(f['codigo'])
+        if not n:
+            continue
+        f['nota'] = n['nota']
+        trozos.append({'id': f['codigo'] + '-NOTA', 'doc': f['codigo'], 'manual': f"{f['codigo']} {f['nombre']}", 'num': '0',
+                       'titulo': n['titulo'], 'texto': n['texto']})
+    return trozos
+
+
 if __name__ == '__main__':
     carpeta, xlsx, salida = sys.argv[1:4]
     cat = catalogo(xlsx)
@@ -192,6 +235,7 @@ if __name__ == '__main__':
         cod = m.group(1)
         trozos += trocea(os.path.join(carpeta, f), cod, nombres.get(cod, ''), cod.startswith('M-'))
     trozos += decreto_adopcion(cat)
+    trozos += notas_formatos(cat)
     json.dump({'version': 'Publicado ' + cat['corte'], 'trozos': trozos, 'catalogo': cat},
               open(salida, 'w', encoding='utf-8'), ensure_ascii=False)
     print(len(trozos), 'apartes,', sum(len(t['texto']) for t in trozos), 'caracteres;',
